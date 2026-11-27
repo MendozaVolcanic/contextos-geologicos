@@ -211,3 +211,8 @@ select, input[type="search"] {
 .gp-credito { font-size: 0.7rem !important; color: var(--muted); margin-top: 0.3rem !important; }
 .gp-sin-foto { font-size: 0.8rem; color: var(--muted); font-style: italic; }
 #tab-geopat.active.with-detail { grid-template-columns: 340px 1fr 380px; }
+.gp-foto-externa { display: block; padding: 1.1rem; text-align: center; border: 1px dashed var(--border); border-radius: 6px; color: var(--accent-2); text-decoration: none; font-size: 0.85rem; }
+.gp-foto-externa:hover { background: var(--panel-2); }
+.gp-enlaces { padding-left: 1.1rem; }
+.gp-enlaces a { color: var(--accent-2); }
+#gpd-enlaces-h[hidden] { display: none; }

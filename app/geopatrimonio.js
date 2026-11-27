@@ -52,7 +52,7 @@
   // Si se agrega un geositio al GeoJSON sin entrada aquí, se muestra en español.
   const GEOSITIOS_EN = {
     'GEOCON-GF5-01': { nombre: 'Cretaceous–Palaeogene (K-Pg) transition, Seymour (Marambio) Island',
-      descripcion: 'One of the best records of the K-Pg boundary on the planet and the only confirmed outcrop in Antarctica. The first geosite selected through the SCAR method.',
+      descripcion: 'The first geosite selected through the SCAR method and one of the IUGS First 100 Geological Heritage Sites (2022). It is the most representative high-latitude K-Pg boundary locality and one of the best exposed in the world: the section is continuous and is where the iridium anomaly was identified (Elliot et al., 1994). It shows that the extinction at high latitudes was as severe as near the impact. A southern-hemisphere reference for palaeontology, biostratigraphy, geochemistry and magnetostratigraphy.',
       nota: 'Official coordinate of the geosite centre, not the gazetteer one.' },
     'GEOCON-GF1-01': { nombre: 'Torckler-Tang Øy layered complex, Rauer Islands',
       descripcion: 'Mafic-ultramafic intrusion of 3280–3300 Ma, one of the oldest known layered igneous complexes. It preserves syn-magmatic structures: graded and rhythmic layering and pyroxenitic cumulates.' },
@@ -89,6 +89,10 @@
       descripcion: 'One of the largest layered mafic intrusions in the world: >6,600 km² exposed and 8–9 km thick. Emplaced around 183 Ma during Gondwana breakup; probable feeder of the Ferrar basalts.',
       nota: 'Resolved to Dufek Massif (Pensacola), not Dufek Coast or Dufekfjellet, which are other features with the same name.' },
   };
+
+  // Sitio IUGS: First 100 (2022) o Third 100.
+  const esIugs = p => !!(p.iugs_first_100 || p.iugs_third_100);
+  const etiquetaIugs = p => p.iugs_first_100 ? 'IUGS First 100' : 'IUGS Third 100';
 
   function nombre(p) { return (EN && GEOSITIOS_EN[p.codigo]?.nombre) || p.nombre || p.name || t('Sin nombre', 'Unnamed'); }
   function descripcion(p) { return (EN && GEOSITIOS_EN[p.codigo]?.descripcion) || p.descripcion || p.interes || '—'; }
@@ -246,8 +250,8 @@
     const aprobado = p.estatus === 'aprobado';
     const m = L.circleMarker(latlng, {
       radius: aprobado ? 8 : 7,
-      color: p.iugs_third_100 ? '#f1c40f' : (aprobado ? '#ffffff' : '#e0a83a'),
-      weight: p.iugs_third_100 ? 3 : 2,
+      color: esIugs(p) ? '#f1c40f' : (aprobado ? '#ffffff' : '#e0a83a'),
+      weight: esIugs(p) ? 3 : 2,
       dashArray: aprobado ? null : '3 2',
       fillColor: fw ? fw.color : '#888',
       fillOpacity: aprobado ? 0.95 : 0.6,
@@ -261,7 +265,7 @@
     const p = f.properties;
     if (!S.filtroEstatus.has(p.estatus)) return false;
     if (S.filtroFw.size && !S.filtroFw.has(p.framework_n)) return false;
-    if (S.soloIugs && !p.iugs_third_100) return false;
+    if (S.soloIugs && !esIugs(p)) return false;
     return true;
   }
 
@@ -307,11 +311,11 @@
   // ---------- Panel lateral ----------
   function renderResumen() {
     const n = e => S.oficiales.filter(f => f.properties.estatus === e).length;
-    const iugs = S.oficiales.filter(f => f.properties.iugs_third_100).length;
+    const iugs = S.oficiales.filter(f => esIugs(f.properties)).length;
     const espera = S.oficiales.filter(f => f.properties.en_espera).length;
     const box = $('geopat-cifras');
     box.replaceChildren();
-    for (const [v, txt] of [[n('aprobado'), t('aprobados', 'approved')], [iugs, 'IUGS Third 100'],
+    for (const [v, txt] of [[n('aprobado'), t('aprobados', 'approved')], [iugs, t('sitios IUGS', 'IUGS sites')],
                             [n('nominado'), t('nominados', 'nominated')], [9, 'frameworks']]) {
       const c = el('div', 'gp-cifra');
       c.append(el('strong', null, String(v)), el('span', null, txt));
@@ -360,7 +364,7 @@
       const txt = el('div');
       txt.append(el('div', 'gp-item-nom', nombre(p)));
       const meta = el('div', 'gp-item-meta', `GF${p.framework_n} · ${ESTATUS[p.estatus].label}`);
-      if (p.iugs_third_100) meta.append(el('span', 'gp-tag iugs', 'IUGS'));
+      if (esIugs(p)) meta.append(el('span', 'gp-tag iugs', 'IUGS'));
       if (p.en_espera) meta.append(el('span', 'gp-tag espera', t('en espera', 'on hold')));
       txt.append(meta);
       li.append(sw, txt);
@@ -387,7 +391,7 @@
     const est = ESTATUS[p.estatus] || ESTATUS.potencial;
     const b1 = el('span', null, est.label); b1.style.background = est.color; b1.style.color = '#111';
     badges.append(b1, el('span', null, p.codigo || ''));
-    if (p.iugs_third_100) { const b = el('span', null, 'IUGS Third 100'); b.style.background = '#f1c40f'; b.style.color = '#111'; badges.append(b); }
+    if (esIugs(p)) { const b = el('span', null, etiquetaIugs(p)); b.style.background = '#f1c40f'; b.style.color = '#111'; badges.append(b); }
     if (p.en_espera) badges.append(el('span', null, t('En espera', 'On hold')));
 
     const fw = FW[p.framework_n];
@@ -400,6 +404,7 @@
     $('gpd-origen').textContent = [origenCoord(p), notaUbicacion(p)].filter(Boolean).join('. ') || '—';
     $('gpd-fuente').textContent = p.fuente || '—';
     renderFotos(p);
+    renderEnlaces(p);
     $('gpd-aviso').textContent = p.estatus === 'potencial'
       ? t('Candidato propio del inventario, no evaluado por SCAR. Su framework usa la numeración antigua del proyecto y puede no coincidir con los GF oficiales.',
           'Own inventory candidate, not assessed by SCAR. Its framework uses the project\'s older numbering and may not match the official GFs. Description in Spanish.')
@@ -417,7 +422,14 @@
     const info = S.fotos[p.codigo];
     if (!info || !info.fotos.length) {
       box.hidden = !(p.estatus === 'aprobado' || p.estatus === 'nominado');
-      box.append(el('p', 'gp-sin-foto', t('Sin foto en la presentación EG-GEOCON.', 'No photo in the EG-GEOCON presentation.')));
+      if (p.enlaces && p.enlaces.length) {
+        // Fotos de terceros que no se pueden republicar: se enlaza a la ficha de origen.
+        const a = el('a', 'gp-foto-externa', t('Ver fotos en la ficha IUGS ↗', 'See photos on the IUGS record ↗'));
+        a.href = p.enlaces[0].url; a.target = '_blank'; a.rel = 'noopener';
+        box.append(a);
+      } else {
+        box.append(el('p', 'gp-sin-foto', t('Sin foto en la presentación EG-GEOCON.', 'No photo in the EG-GEOCON presentation.')));
+      }
       return;
     }
     box.hidden = false;
@@ -445,6 +457,18 @@
       `${esLamina ? 'Lámina' : 'Imagen'}: presentación EG-GEOCON, SCAR Open Science Conference, Oslo 2026 (lámina ${info.lamina}).`,
       `${esLamina ? 'Slide' : 'Image'}: EG-GEOCON presentation, SCAR Open Science Conference, Oslo 2026 (slide ${info.lamina}).`));
     box.append(link, mini, credito);
+  }
+
+  function renderEnlaces(p) {
+    const ul = $('gpd-enlaces');
+    ul.replaceChildren();
+    const lista = p.enlaces || [];
+    $('gpd-enlaces-h').hidden = !lista.length;
+    for (const e of lista) {
+      const a = el('a', null, t(e.texto, e.texto_en || e.texto) + ' ↗');
+      a.href = e.url; a.target = '_blank'; a.rel = 'noopener';
+      const li = el('li'); li.append(a); ul.append(li);
+    }
   }
 
   function cerrarDetalle() {
