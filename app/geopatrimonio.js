@@ -437,12 +437,21 @@
     }
     box.hidden = false;
     const grande = el('img', 'gp-foto');
-    const link = el('a'); link.target = '_blank'; link.rel = 'noopener'; link.append(grande);
+    // Clic en la foto: se abre a pantalla completa (lightbox.js), con cruz para volver.
+    const link = el('a'); link.href = '#'; link.className = 'gp-foto-link'; link.append(grande);
+    link.title = t('Ver en grande', 'View larger');
+    let actual = 0;
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      if (!window.abrirLightbox) return;
+      const cap = `${nombre(p)} · ${credito.textContent}`;
+      window.abrirLightbox(info.fotos.map(f => ({ src: 'data/fotos/' + f, caption: cap })), actual);
+    });
     const mini = el('div', 'gp-minis');
     const elegir = (archivo, boton) => {
       grande.src = 'data/fotos/' + archivo;
       grande.alt = nombre(p);
-      link.href = grande.src;
+      actual = info.fotos.indexOf(archivo);
       mini.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === boton));
     };
     info.fotos.forEach((archivo, i) => {
