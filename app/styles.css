@@ -223,3 +223,5 @@ select, input[type="search"] {
 #tab-stats.active > .sidebar { width: 320px; flex-shrink: 0; }
 #bedmap-legend { z-index: 1000; }
 .sidebar a { color: var(--accent-2); }
+
+.detail-panel a, .gp-credito a { color: var(--accent-2); }

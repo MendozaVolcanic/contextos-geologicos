@@ -452,10 +452,19 @@
       if (i === 0) setTimeout(() => b.classList.add('active'));
     });
     elegir(info.fotos[0], null);
-    const esLamina = info.fotos[0].endsWith('-lamina.jpg');
-    const credito = el('p', 'gp-credito', t(
-      `${esLamina ? 'Lámina' : 'Imagen'}: presentación EG-GEOCON, SCAR Open Science Conference, Oslo 2026 (lámina ${info.lamina}).`,
-      `${esLamina ? 'Slide' : 'Image'}: EG-GEOCON presentation, SCAR Open Science Conference, Oslo 2026 (slide ${info.lamina}).`));
+    let credito;
+    if (info.credito) {
+      // Fotos de otra fuente (p. ej. ficha IUGS): crédito propio con enlace al origen.
+      credito = el('p', 'gp-credito', t('Imágenes: ', 'Images: '));
+      const a = el('a', null, t(info.credito, info.credito_en || info.credito));
+      a.href = info.url; a.target = '_blank'; a.rel = 'noopener';
+      credito.append(a);
+    } else {
+      const esLamina = info.fotos[0].endsWith('-lamina.jpg');
+      credito = el('p', 'gp-credito', t(
+        `${esLamina ? 'Lámina' : 'Imagen'}: presentación EG-GEOCON, SCAR Open Science Conference, Oslo 2026 (lámina ${info.lamina}).`,
+        `${esLamina ? 'Slide' : 'Image'}: EG-GEOCON presentation, SCAR Open Science Conference, Oslo 2026 (slide ${info.lamina}).`));
+    }
     box.append(link, mini, credito);
   }
 

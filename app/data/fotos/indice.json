@@ -116,5 +116,15 @@
    "GEOCON-GF4-N2-1.jpg",
    "GEOCON-GF4-N2-2.jpg"
   ]
+ },
+ "GEOCON-GF5-01": {
+  "fotos": [
+   "GEOCON-GF5-01-1.jpg",
+   "GEOCON-GF5-01-2.jpg",
+   "GEOCON-GF5-01-3.jpg"
+  ],
+  "credito": "IUGS International Commission on Geoheritage — ficha \"Cretaceous–Paleogene transition at Seymour (Marambio) Island\"",
+  "credito_en": "IUGS International Commission on Geoheritage — record \"Cretaceous–Paleogene transition at Seymour (Marambio) Island\"",
+  "url": "https://iugs-geoheritage.org/geoheritage_sites/cretaceous-paleogene-k-pg-transition-at-seymour-marambio-island-antarctica/"
  }
 }
