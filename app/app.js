@@ -228,50 +228,15 @@ let bedmapRaster = null;
 let bedmapVectors = { groundingLine: null, coastline: null };
 let bedmapCurrentLayer = 'bed';
 
+// BedMap3 (Pritchard et al. 2025) a 5 km. Los GeoTIFF se pre-renderizan a PNG con
+// relieve sombreado (scripts/bedmap3_png.py): georaster-layer-for-leaflet no funciona
+// con el CRS polar de proj4leaflet. Paradas de color y límites en data/bedmap3_png.json.
 const BEDMAP_LAYERS = {
-  bed: {
-    title: t('Elevación del lecho (m)', 'Bed elevation (m)'),
-    // COG de BedMap3 (Pritchard 2025) reducido a 5 km, servido desde el repo.
-    // Range-requests + GeoTIFF rendering en el cliente vía georaster-layer.
-    cog: 'data/bedmap3_bed_5km.tif',
-    scale: { min: -2700, max: 4500 },
-    palette: ['#08306b', '#2171b5', '#6baed6', '#fee391', '#fe9929', '#cc4c02', '#67000d'],
-    legend: [
-      { color: '#08306b', label: '−2500 m' },
-      { color: '#2171b5', label: '−1500 m' },
-      { color: '#6baed6', label: '−500 m' },
-      { color: '#fee391', label: '0 m' },
-      { color: '#fe9929', label: '1500 m' },
-      { color: '#cc4c02', label: '3000 m' },
-    ],
-  },
-  surface: {
-    title: t('Elevación superficial del hielo (m)', 'Ice surface elevation (m)'),
-    cog: 'data/bedmap3_surface_5km.tif',
-    scale: { min: 0, max: 4200 },
-    palette: ['#f7fbff', '#c6dbef', '#6baed6', '#2171b5', '#08306b'],
-    legend: [
-      { color: '#f7fbff', label: '0 m' },
-      { color: '#c6dbef', label: '500 m' },
-      { color: '#6baed6', label: '1500 m' },
-      { color: '#2171b5', label: '2500 m' },
-      { color: '#08306b', label: '4200 m' },
-    ],
-  },
-  thickness: {
-    title: t('Espesor de hielo (m)', 'Ice thickness (m)'),
-    cog: 'data/bedmap3_thickness_5km.tif',
-    scale: { min: 0, max: 5000 },
-    palette: ['#fff7fb', '#d0d1e6', '#74a9cf', '#0570b0', '#023858'],
-    legend: [
-      { color: '#fff7fb', label: '0 m' },
-      { color: '#d0d1e6', label: '500 m' },
-      { color: '#74a9cf', label: '1500 m' },
-      { color: '#0570b0', label: '3000 m' },
-      { color: '#023858', label: '5000 m' },
-    ],
-  },
+  bed: { title: t('Elevación del lecho y fondo marino (m)', 'Bed and seafloor elevation (m)') },
+  surface: { title: t('Elevación superficial del hielo (m)', 'Ice surface elevation (m)') },
+  thickness: { title: t('Espesor de hielo (m)', 'Ice thickness (m)') },
 };
+let bedmapMeta = null;
 
 function initBedmap() {
   if (bedmapMap) {
@@ -313,47 +278,31 @@ async function applyBedmapLayer(key) {
   const cfg = BEDMAP_LAYERS[key];
   if (bedmapRaster) bedmapMap.removeLayer(bedmapRaster);
   const status = document.getElementById('bedmap-status');
-  if (status) status.textContent = `${t("Cargando", "Loading")} ${cfg.title}…`;
+  if (status) status.textContent = `${t('Cargando', 'Loading')} ${cfg.title}…`;
 
   try {
-    // Fetch del COG (range-requests soportado por GitHub Pages)
-    const response = await fetch(cfg.cog);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const buf = await response.arrayBuffer();
-    const georaster = await parseGeoraster(buf);
-
-    // Escala de color: chroma.js para interpolar la palette
-    const scale = chroma.scale(cfg.palette).domain([cfg.scale.min, cfg.scale.max]);
-    bedmapRaster = new GeoRasterLayer({
-      georaster,
-      opacity: 0.85,
-      resolution: 64,
-      pixelValuesToColorFn: vals => {
-        const v = vals[0];
-        if (v === null || v === undefined || v < -10000) return null;
-        return scale(v).hex();
-      },
-    });
+    if (!bedmapMeta) bedmapMeta = await fetch('data/bedmap3_png.json').then(r => r.json());
+    const m = bedmapMeta[key];
+    const [x0, y0, x1, y1] = m.bounds;      // metros EPSG:3031
+    bedmapRaster = L.Proj.imageOverlay(m.png, L.bounds([x0, y0], [x1, y1]), { opacity: 0.9 });
     bedmapRaster.addTo(bedmapMap);
-    bedmapMap.fitBounds(bedmapRaster.getBounds(), { padding: [20, 20] });
-    if (status) status.innerHTML = `<strong>${cfg.title}</strong><br>BedMap3 (Pritchard 2025, 5km downsample)`;
-  } catch (e) {
-    console.error('BedMap COG load error:', e);
-    if (status) status.innerHTML =
-      `⚠ COG no disponible (${e.message}).<br>` +
-      'Generar local con:<br><code>python scripts/build_bedmap.py</code><br>' +
-      '<code>python scripts/bedmap3_to_cog.py</code>';
-  }
+    bedmapRaster.bringToBack();   // bajo las líneas de costa (el mosaico base va en tilePane)
+    if (status) status.innerHTML = `BedMap3 (Pritchard et al., 2025) · 5 km`;
 
-  document.getElementById('bedmap-legend-title').textContent = cfg.title;
-  const legend = document.getElementById('bedmap-legend-scale');
-  clear(legend);
-  cfg.legend.forEach(item => {
-    const row = el('div', { style: { display: 'flex', alignItems: 'center', gap: '0.5rem', margin: '0.2rem 0' } });
-    row.appendChild(el('span', { style: { width: '20px', height: '12px', background: item.color, border: '1px solid #000', display: 'inline-block' } }));
-    row.appendChild(el('span', { text: item.label }));
-    legend.appendChild(row);
-  });
+    document.getElementById('bedmap-legend-title').textContent = cfg.title;
+    const legend = document.getElementById('bedmap-legend-scale');
+    clear(legend);
+    m.paradas.filter(([v]) => v !== -1).forEach(([v, color]) => {
+      const row = el('div', { style: { display: 'flex', alignItems: 'center', gap: '0.5rem', margin: '0.2rem 0' } });
+      row.appendChild(el('span', { style: { width: '20px', height: '12px', background: color, border: '1px solid #000', display: 'inline-block' } }));
+      row.appendChild(el('span', { text: `${v.toLocaleString(window.LANG === 'en' ? 'en' : 'es')} m` }));
+      legend.appendChild(row);
+    });
+  } catch (e) {
+    console.error('BedMap3 PNG load error:', e);
+    if (status) status.innerHTML = `⚠ ${t('Capa BedMap3 no disponible', 'BedMap3 layer not available')} (${e.message}).<br>` +
+      '<code>python scripts/bedmap3_png.py</code>';
+  }
 }
 
 async function attachBedmapVectors() {
