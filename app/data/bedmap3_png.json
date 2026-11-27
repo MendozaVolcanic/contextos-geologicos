@@ -107,5 +107,128 @@
     "#023858"
    ]
   ]
- }
+ },
+ "masks": {
+  "png": "data/bedmap3_masks.png",
+  "bounds": [
+   -3333500.0,
+   -3331500.0,
+   3331500.0,
+   3333500.0
+  ],
+  "clases": [
+   [
+    1,
+    "#e8f1f8",
+    "Hielo asentado",
+    "Grounded ice"
+   ],
+   [
+    2,
+    "#f39c12",
+    "Plataforma asentada intermitente",
+    "Transiently grounded ice shelf"
+   ],
+   [
+    3,
+    "#7fb3d5",
+    "Plataforma de hielo flotante",
+    "Floating ice shelf"
+   ],
+   [
+    4,
+    "#6e4b2a",
+    "Roca aflorante",
+    "Rock outcrop"
+   ]
+  ]
+ },
+ "bed_uncertainty": {
+  "png": "data/bedmap3_bed_uncertainty.png",
+  "bounds": [
+   -3333500.0,
+   -3331500.0,
+   3331500.0,
+   3333500.0
+  ],
+  "paradas": [
+   [
+    0,
+    "#1a9850"
+   ],
+   [
+    50,
+    "#91cf60"
+   ],
+   [
+    100,
+    "#fee08b"
+   ],
+   [
+    200,
+    "#fc8d59"
+   ],
+   [
+    400,
+    "#d73027"
+   ],
+   [
+    800,
+    "#67001f"
+   ]
+  ]
+ },
+ "survey_count": {
+  "png": "data/bedmap3_survey_count.png",
+  "bounds": [
+   -3333500.0,
+   -3331500.0,
+   3331500.0,
+   3333500.0
+  ],
+  "paradas": [
+   [
+    0,
+    "#3a3a3a"
+   ],
+   [
+    1,
+    "#253494"
+   ],
+   [
+    10,
+    "#2c7fb8"
+   ],
+   [
+    100,
+    "#41b6c4"
+   ],
+   [
+    1000,
+    "#a1dab4"
+   ],
+   [
+    10000,
+    "#ffffcc"
+   ]
+  ]
+ },
+ "notables": [
+  {
+   "lat": -76.052,
+   "lon": 118.378,
+   "valor": 4757,
+   "clave": "grueso",
+   "es": "Hielo más grueso de la Antártica: 4.757 m (cañón sin nombre)",
+   "en": "Thickest ice in Antarctica: 4,757 m (unnamed canyon)"
+  },
+  {
+   "lat": -80.724,
+   "lon": 155.49,
+   "valor": -2973,
+   "clave": "profundo",
+   "es": "Lecho más profundo bajo el hielo asentado: −2.973 m (glaciar Byrd; ubicación aproximada)",
+   "en": "Deepest bed beneath grounded ice: −2,973 m (Byrd Glacier; approximate location)"
+  }
+ ]
 }

@@ -225,3 +225,23 @@ select, input[type="search"] {
 .sidebar a { color: var(--accent-2); }
 
 .detail-panel a, .gp-credito a { color: var(--accent-2); }
+
+/* BedMap: cifras, figuras y consulta */
+.bm-hint { font-size: 0.75rem; color: var(--accent-2); margin: 0.25rem 0 0; }
+.bm-cifras { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+.bm-cifras div { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 0.45rem; }
+.bm-cifras strong { display: block; color: var(--accent); font-size: 1.05rem; }
+.bm-cifras span { font-size: 0.68rem; color: var(--muted); line-height: 1.25; display: block; }
+.bm-nota { font-size: 0.7rem; line-height: 1.4; margin: 0.5rem 0; }
+.bm-figs { display: flex; flex-direction: column; gap: 0.6rem; }
+.bm-figs a { text-decoration: none; color: var(--text); }
+.bm-figs img { width: 100%; border-radius: 4px; display: block; background: #fff; }
+.bm-figs span { font-size: 0.7rem; color: var(--muted); line-height: 1.3; display: block; margin-top: 0.2rem; }
+.bm-popup table { border-collapse: collapse; font-size: 0.78rem; }
+.bm-popup td { padding: 0.1rem 0.4rem 0.1rem 0; }
+.bm-popup td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.bm-popup .muted { color: #777; font-size: 0.7rem; }
+.gp-bm3 { font-size: 0.85rem; }
+.gp-bm3 td { padding: 0.08rem 0.5rem 0.08rem 0; }
+.gp-bm3 td:last-child { font-variant-numeric: tabular-nums; }
+#gpd-bm3-h[hidden] { display: none; }

@@ -235,8 +235,75 @@ const BEDMAP_LAYERS = {
   bed: { title: t('Elevación del lecho y fondo marino (m)', 'Bed and seafloor elevation (m)') },
   surface: { title: t('Elevación superficial del hielo (m)', 'Ice surface elevation (m)') },
   thickness: { title: t('Espesor de hielo (m)', 'Ice thickness (m)') },
+  masks: { title: t('Tipo de superficie', 'Surface type') },
+  bed_uncertainty: { title: t('Incertidumbre del lecho (± m, 1σ)', 'Bed uncertainty (± m, 1σ)') },
+  survey_count: { title: t('Mediciones de espesor por celda de 5 km', 'Thickness measurements per 5 km cell') },
 };
 let bedmapMeta = null;
+let bedmapNotables = null;
+let bedmapConsulta = null;   // { meta, datos: Int16Array } — se carga al primer clic
+const fmtNum = v => v.toLocaleString(window.LANG === 'en' ? 'en' : 'es');
+
+async function cargarBedmapMeta() {
+  if (!bedmapMeta) bedmapMeta = await fetch('data/bedmap3_png.json').then(r => r.json());
+  return bedmapMeta;
+}
+
+// Puntos récord de la Tabla 5 de Pritchard et al. (2025)
+async function mostrarNotables(show) {
+  const meta = await cargarBedmapMeta();
+  if (!bedmapNotables) {
+    bedmapNotables = L.layerGroup((meta.notables || []).map(n =>
+      L.circleMarker([n.lat, n.lon], {
+        radius: 7, color: '#fff', weight: 2,
+        fillColor: n.clave === 'grueso' ? '#08306b' : '#cc4c02', fillOpacity: 1,
+      }).bindTooltip(t(n.es, n.en), { direction: 'top' })));
+  }
+  if (show) bedmapNotables.addTo(bedmapMap); else bedmapMap.removeLayer(bedmapNotables);
+}
+
+// Consulta al clic: grilla Int16 de 10 km con 7 capas (scripts/bedmap3_capas.py)
+async function consultarBedmap(e) {
+  const popup = L.popup({ className: 'bm-popup' }).setLatLng(e.latlng)
+    .setContent(t('Consultando…', 'Reading…')).openOn(bedmapMap);
+  try {
+    if (!bedmapConsulta) {
+      const [meta, buf] = await Promise.all([
+        fetch('data/bedmap3_consulta.json').then(r => r.json()),
+        fetch('data/bedmap3_consulta.bin').then(r => r.arrayBuffer()),
+      ]);
+      bedmapConsulta = { meta, datos: new Int16Array(buf) };
+    }
+    const { meta, datos } = bedmapConsulta;
+    const pt = bedmapMap.options.crs.project(e.latlng);
+    const col = Math.floor((pt.x - meta.x0) / meta.celda);
+    const fil = Math.floor((meta.y0 - pt.y) / meta.celda);
+    if (col < 0 || fil < 0 || col >= meta.n || fil >= meta.n) throw new Error('fuera');
+    const v = {};
+    meta.capas.forEach((k, i) => {
+      const x = datos[i * meta.n * meta.n + fil * meta.n + col];
+      v[k] = x === meta.nodata ? null : x;
+    });
+    const clases = Object.fromEntries((bedmapMeta?.masks?.clases || []).map(([k, , es, en]) => [k, t(es, en)]));
+    const roca = v.masks === 4;
+    const filas = [];
+    const fila = (a, b) => filas.push(`<tr><td>${a}</td><td>${b}</td></tr>`);
+    fila(t('Tipo', 'Type'), v.masks ? clases[v.masks] : t('Mar abierto', 'Open ocean'));
+    if (v.bed != null) fila(v.masks ? t('Lecho', 'Bed') : t('Fondo marino', 'Seafloor'), `${fmtNum(v.bed)} m`);
+    if (v.surface != null && v.masks) fila(t('Superficie', 'Surface'), `${fmtNum(v.surface)} m`);
+    if (v.masks && !roca && v.thickness != null) fila(t('Espesor de hielo', 'Ice thickness'), `${fmtNum(v.thickness)} m`);
+    if (v.bed_uncertainty != null && v.masks) fila(t('Incertidumbre del lecho', 'Bed uncertainty'), `± ${fmtNum(v.bed_uncertainty)} m`);
+    if (v.masks && !roca && v.survey_count != null)
+      fila(t('Mediciones (celda 5 km)', 'Measurements (5 km cell)'),
+        v.survey_count ? fmtNum(v.survey_count) : t('0 · interpolado', '0 · interpolated'));
+    const [lat, lon] = [e.latlng.lat, e.latlng.lng];
+    popup.setContent(`<table>${filas.join('')}</table><div class="muted">` +
+      `${Math.abs(lat).toFixed(2)}° S, ${Math.abs(lon).toFixed(2)}° ${lon < 0 ? t('O', 'W') : 'E'} · ` +
+      `Bedmap3, ${t('celda de 10 km', '10 km cell')}</div>`);
+  } catch (err) {
+    popup.setContent(t('Sin datos Bedmap3 en este punto.', 'No Bedmap3 data here.'));
+  }
+}
 
 function initBedmap() {
   if (bedmapMap) {
@@ -271,6 +338,12 @@ function initBedmap() {
   const coChk = document.getElementById('bedmap-coastline');
   if (glChk) glChk.addEventListener('change', () => toggleBedmapVector('groundingLine', glChk.checked));
   if (coChk) coChk.addEventListener('change', () => toggleBedmapVector('coastline', coChk.checked));
+  const notChk = document.getElementById('bedmap-notables');
+  if (notChk) {
+    mostrarNotables(notChk.checked);
+    notChk.addEventListener('change', () => mostrarNotables(notChk.checked));
+  }
+  bedmapMap.on('click', consultarBedmap);
 }
 
 async function applyBedmapLayer(key) {
@@ -281,8 +354,7 @@ async function applyBedmapLayer(key) {
   if (status) status.textContent = `${t('Cargando', 'Loading')} ${cfg.title}…`;
 
   try {
-    if (!bedmapMeta) bedmapMeta = await fetch('data/bedmap3_png.json').then(r => r.json());
-    const m = bedmapMeta[key];
+    const m = (await cargarBedmapMeta())[key];
     const [x0, y0, x1, y1] = m.bounds;      // metros EPSG:3031
     bedmapRaster = L.Proj.imageOverlay(m.png, L.bounds([x0, y0], [x1, y1]), { opacity: 0.9 });
     bedmapRaster.addTo(bedmapMap);
@@ -292,10 +364,17 @@ async function applyBedmapLayer(key) {
     document.getElementById('bedmap-legend-title').textContent = cfg.title;
     const legend = document.getElementById('bedmap-legend-scale');
     clear(legend);
-    m.paradas.filter(([v]) => v !== -1).forEach(([v, color]) => {
+    // Leyenda: clases (máscara) o paradas de color con su etiqueta según la capa
+    const items = m.clases
+      ? m.clases.map(([, color, es, en]) => [color, t(es, en)])
+      : m.paradas.filter(([v]) => v !== -1).map(([v, color]) => [color,
+          key === 'survey_count' ? (v === 0 ? t('0 · interpolado', '0 · interpolated') : `≥ ${fmtNum(v)}`)
+          : key === 'bed_uncertainty' ? `± ${fmtNum(v)} m`
+          : `${fmtNum(v)} m`]);
+    items.forEach(([color, label]) => {
       const row = el('div', { style: { display: 'flex', alignItems: 'center', gap: '0.5rem', margin: '0.2rem 0' } });
-      row.appendChild(el('span', { style: { width: '20px', height: '12px', background: color, border: '1px solid #000', display: 'inline-block' } }));
-      row.appendChild(el('span', { text: `${v.toLocaleString(window.LANG === 'en' ? 'en' : 'es')} m` }));
+      row.appendChild(el('span', { style: { width: '20px', height: '12px', background: color, border: '1px solid #000', display: 'inline-block', flexShrink: '0' } }));
+      row.appendChild(el('span', { text: label }));
       legend.appendChild(row);
     });
   } catch (e) {

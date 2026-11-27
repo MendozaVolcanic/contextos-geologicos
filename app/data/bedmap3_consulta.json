@@ -1,0 +1,1 @@
+{"n": 666, "celda": 10000, "x0": -3333500.0, "y0": 3333500.0, "capas": ["bed", "surface", "thickness", "bed_uncertainty", "thickness_uncertainty", "survey_count", "masks"], "nodata": -9999, "nota": "Muestreo cada 10 km de las grillas de 5 km. survey_count = puntos de medici\u00f3n en la celda de 5 km."}

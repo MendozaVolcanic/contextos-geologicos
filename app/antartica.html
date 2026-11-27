@@ -91,6 +91,9 @@
         <h4 data-en="Location">Ubicación</h4>
         <p id="gpd-coord"></p>
         <p id="gpd-origen" class="muted" style="font-size:0.8rem"></p>
+        <h4 id="gpd-bm3-h" data-en="Ice and bedrock (Bedmap3)" hidden>Hielo y lecho (Bedmap3)</h4>
+        <table id="gpd-bm3" class="gp-bm3"></table>
+        <p id="gpd-bm3-nota" class="muted" style="font-size:0.7rem"></p>
         <h4 data-en="Source">Fuente</h4>
         <p id="gpd-fuente"></p>
         <h4 id="gpd-enlaces-h" data-en="Links" hidden>Enlaces</h4>
@@ -120,6 +123,18 @@
             <input type="radio" name="bedmap-layer" value="thickness" />
             <span data-en="Ice thickness">Espesor de hielo</span>
           </label>
+          <label class="checkbox">
+            <input type="radio" name="bedmap-layer" value="masks" />
+            <span data-en="Grounded ice, ice shelves and rock">Hielo asentado, plataformas y roca</span>
+          </label>
+          <label class="checkbox">
+            <input type="radio" name="bedmap-layer" value="bed_uncertainty" />
+            <span data-en="Bed uncertainty">Incertidumbre del lecho</span>
+          </label>
+          <label class="checkbox">
+            <input type="radio" name="bedmap-layer" value="survey_count" />
+            <span data-en="Where ice thickness was measured">Dónde se midió el espesor</span>
+          </label>
         </div>
         <div class="filter-group">
           <label class="checkbox">
@@ -130,13 +145,48 @@
             <input type="checkbox" id="bedmap-coastline" checked />
             <span data-en="MOA coastline">Línea de costa MOA</span>
           </label>
+          <label class="checkbox">
+            <input type="checkbox" id="bedmap-notables" checked />
+            <span data-en="Record points (thickest ice, deepest bed)">Puntos récord (hielo más grueso, lecho más profundo)</span>
+          </label>
         </div>
+        <p class="bm-hint" data-en="Click anywhere on the map to read its values.">Haz clic en el mapa para consultar sus valores.</p>
         <p id="bedmap-status" class="muted" style="font-size:0.75rem; margin-top:1rem;">
           Cargando capa BedMap3…
         </p>
-        <p class="muted" style="font-size:0.75rem; margin-top:1rem;">
-          <span data-en="Source:">Fuente:</span> <a href="https://www.bas.ac.uk/project/bedmap/" target="_blank">BAS BedMap3</a> ·
-          CC-BY 4.0
+
+        <h3 data-en="Bedmap3 in figures">Bedmap3 en cifras</h3>
+        <div class="bm-cifras">
+          <div><strong data-en="27.17 M km³">27,17 M km³</strong><span data-en="of ice">de hielo</span></div>
+          <div><strong>58 m</strong><span data-en="of potential sea-level rise">de alza potencial del mar</span></div>
+          <div><strong data-en="46.7%">46,7 %</strong><span data-en="of grounded ice rests below sea level">del hielo asentado descansa bajo el nivel del mar</span></div>
+          <div><strong data-en="1,948 m">1.948 m</strong><span data-en="mean ice thickness">espesor medio del hielo</span></div>
+        </div>
+        <p class="muted bm-nota" data-en="84 new airborne surveys and 52 million new measurements since Bedmap2; on average a grid cell lies 5.6 km from a measurement.">
+          84 campañas aéreas y 52 millones de mediciones nuevas desde Bedmap2; en promedio cada celda está a 5,6 km de una medición.
+        </p>
+
+        <h3 data-en="Figures from the paper">Figuras del paper</h3>
+        <div class="bm-figs">
+          <a href="data/figuras_bedmap3/fig2.jpg" target="_blank" rel="noopener">
+            <img src="data/figuras_bedmap3/fig2.jpg" alt="" loading="lazy" />
+            <span data-en="Fig. 2 · Distance to the nearest ice-thickness measurement: Bedmap2 (left) vs. Bedmap3 (right).">Fig. 2 · Distancia a la medición de espesor más cercana: Bedmap2 (izq.) y Bedmap3 (der.).</span>
+          </a>
+          <a href="data/figuras_bedmap3/fig8.jpg" target="_blank" rel="noopener">
+            <img src="data/figuras_bedmap3/fig8.jpg" alt="" loading="lazy" />
+            <span data-en="Fig. 8 · How the bed changed: Bedmap3 minus Bedmap2 (left) and minus BedMachine v3 (right). Red = higher in Bedmap3.">Fig. 8 · Cuánto cambió el lecho: Bedmap3 menos Bedmap2 (izq.) y menos BedMachine v3 (der.). Rojo = más alto en Bedmap3.</span>
+          </a>
+          <a href="data/figuras_bedmap3/fig1.jpg" target="_blank" rel="noopener">
+            <img src="data/figuras_bedmap3/fig1.jpg" alt="" loading="lazy" />
+            <span data-en="Fig. 1 · How Bedmap3 is built from its source datasets.">Fig. 1 · Cómo se arma Bedmap3 a partir de sus fuentes.</span>
+          </a>
+        </div>
+        <p class="muted bm-nota">
+          Pritchard, H. D. et al. (2025). Bedmap3 updated ice bed, surface and thickness gridded datasets for Antarctica.
+          <em>Scientific Data</em> 12, 414. <a href="https://doi.org/10.1038/s41597-025-04672-y" target="_blank" rel="noopener">doi:10.1038/s41597-025-04672-y</a> ·
+          <span data-en="Data:">Datos:</span> <a href="https://doi.org/10.5285/2d0e4791-8e20-46a3-80e4-f5f6716025d2" target="_blank" rel="noopener">UK Polar Data Centre</a> ·
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.
+          <span data-en="Figures reproduced unchanged; grids resampled to 5–10 km for the web.">Figuras reproducidas sin cambios; grillas remuestreadas a 5–10 km para la web.</span>
         </p>
       </aside>
       <div id="bedmap-container" style="position:relative; flex:1;">

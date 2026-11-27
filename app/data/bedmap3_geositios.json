@@ -1,0 +1,155 @@
+{
+ "GEOCON-GF5-01": {
+  "bed": 49,
+  "surface": 50,
+  "thickness": 0,
+  "masks": 4,
+  "bed_uncertainty": 7,
+  "thickness_uncertainty": 0,
+  "survey_count": null
+ },
+ "GEOCON-GF1-01": {
+  "bed": 1,
+  "surface": 22,
+  "thickness": 0,
+  "masks": 4,
+  "bed_uncertainty": 7,
+  "thickness_uncertainty": 0,
+  "survey_count": null
+ },
+ "GEOCON-GF1-02": {
+  "bed": 7,
+  "surface": 12,
+  "thickness": 0,
+  "masks": null,
+  "bed_uncertainty": 73,
+  "thickness_uncertainty": null,
+  "survey_count": null
+ },
+ "GEOCON-GF1-03": {
+  "bed": 17,
+  "surface": 67,
+  "thickness": 24,
+  "masks": 4,
+  "bed_uncertainty": 7,
+  "thickness_uncertainty": 0,
+  "survey_count": null
+ },
+ "GEOCON-GF1-04": {
+  "bed": 434,
+  "surface": 548,
+  "thickness": 113,
+  "masks": 4,
+  "bed_uncertainty": 7,
+  "thickness_uncertainty": 0,
+  "survey_count": null
+ },
+ "GEOCON-GF1-05": {
+  "bed": 88,
+  "surface": 179,
+  "thickness": 42,
+  "masks": 4,
+  "bed_uncertainty": 7,
+  "thickness_uncertainty": 0,
+  "survey_count": null
+ },
+ "GEOCON-GF1-06": {
+  "bed": -1,
+  "surface": 22,
+  "thickness": 0,
+  "masks": null,
+  "bed_uncertainty": 73,
+  "thickness_uncertainty": null,
+  "survey_count": null
+ },
+ "GEOCON-GF7-01": {
+  "bed": 1713,
+  "surface": 1822,
+  "thickness": 108,
+  "masks": 1,
+  "bed_uncertainty": 100,
+  "thickness_uncertainty": 100,
+  "survey_count": null
+ },
+ "GEOCON-GF3-N1": {
+  "bed": -185,
+  "surface": null,
+  "thickness": null,
+  "masks": null,
+  "bed_uncertainty": 149,
+  "thickness_uncertainty": null,
+  "survey_count": null
+ },
+ "GEOCON-GF3-N2": {
+  "bed": 1201,
+  "surface": 1248,
+  "thickness": 46,
+  "masks": 1,
+  "bed_uncertainty": 100,
+  "thickness_uncertainty": 100,
+  "survey_count": null
+ },
+ "GEOCON-GF3-N3": {
+  "bed": 1829,
+  "surface": 1897,
+  "thickness": 68,
+  "masks": 4,
+  "bed_uncertainty": 7,
+  "thickness_uncertainty": 0,
+  "survey_count": null
+ },
+ "GEOCON-GF3-N4": {
+  "bed": 1419,
+  "surface": 1558,
+  "thickness": 139,
+  "masks": 4,
+  "bed_uncertainty": 7,
+  "thickness_uncertainty": 0,
+  "survey_count": null
+ },
+ "GEOCON-GF3-N5": {
+  "bed": 1774,
+  "surface": 2051,
+  "thickness": 277,
+  "masks": 4,
+  "bed_uncertainty": 7,
+  "thickness_uncertainty": 0,
+  "survey_count": null
+ },
+ "GEOCON-GF3-N6": {
+  "bed": 2259,
+  "surface": 2326,
+  "thickness": 67,
+  "masks": 4,
+  "bed_uncertainty": 7,
+  "thickness_uncertainty": 0,
+  "survey_count": null
+ },
+ "GEOCON-GF3-N7": {
+  "bed": 1103,
+  "surface": 1494,
+  "thickness": 390,
+  "masks": 4,
+  "bed_uncertainty": 7,
+  "thickness_uncertainty": 0,
+  "survey_count": null
+ },
+ "GEOCON-GF4-N1": {
+  "bed": 95,
+  "surface": 184,
+  "thickness": 43,
+  "masks": 4,
+  "bed_uncertainty": 7,
+  "thickness_uncertainty": 0,
+  "survey_count": null
+ },
+ "GEOCON-GF4-N2": {
+  "bed": 448,
+  "surface": 1108,
+  "thickness": 659,
+  "masks": 1,
+  "bed_uncertainty": 138,
+  "thickness_uncertainty": 138,
+  "survey_count": null
+ }
+}
