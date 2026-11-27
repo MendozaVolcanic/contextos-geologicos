@@ -122,6 +122,7 @@
     capasBase: {},      // clave → L.GeoJSON (se carga una vez)
     datosBase: {},
     fotos: {},          // codigo → { lamina, fotos[] }
+    bm3: {},            // codigo → valores Bedmap3 en el punto (scripts/bedmap3_capas.py)
     renderer: null,
     map: null,
     oficiales: [],      // features aprobado + nominado
@@ -169,6 +170,7 @@
     }
     for (const f of prop.features) S.potenciales.push(f);
     S.fotos = await fetch('data/fotos/indice.json').then(r => r.json()).catch(() => ({}));
+    S.bm3 = await fetch('data/bedmap3_geositios.json').then(r => r.json()).catch(() => ({}));
   }
 
   // ---------- Mapa base geológico ----------
@@ -405,6 +407,7 @@
     $('gpd-fuente').textContent = p.fuente || '—';
     renderFotos(p);
     renderEnlaces(p);
+    renderBedmap3(p);
     $('gpd-aviso').textContent = p.estatus === 'potencial'
       ? t('Candidato propio del inventario, no evaluado por SCAR. Su framework usa la numeración antigua del proyecto y puede no coincidir con los GF oficiales.',
           'Own inventory candidate, not assessed by SCAR. Its framework uses the project\'s older numbering and may not match the official GFs. Description in Spanish.')
@@ -478,6 +481,34 @@
       a.href = e.url; a.target = '_blank'; a.rel = 'noopener';
       const li = el('li'); li.append(a); ul.append(li);
     }
+  }
+
+  // Hielo y lecho en el geositio. Máscara, incertidumbre y conteo a 500 m;
+  // lecho, superficie y espesor de la grilla de 5 km (por eso en roca el espesor es 0).
+  function renderBedmap3(p) {
+    const v = S.bm3[p.codigo];
+    const tabla = $('gpd-bm3');
+    tabla.replaceChildren();
+    $('gpd-bm3-h').hidden = !v;
+    $('gpd-bm3-nota').textContent = '';
+    if (!v) return;
+    const num = x => x.toLocaleString(EN ? 'en' : 'es');
+    const fila = (a, b) => { const tr = el('tr'); tr.append(el('td', 'muted', a), el('td', null, b)); tabla.append(tr); };
+    const tipos = { 1: t('Hielo asentado', 'Grounded ice'), 2: t('Plataforma asentada intermitente', 'Transiently grounded ice shelf'),
+                    3: t('Plataforma de hielo flotante', 'Floating ice shelf'), 4: t('Roca aflorante', 'Rock outcrop') };
+    fila(t('Cobertura', 'Cover'), v.masks ? tipos[v.masks] : t('Mar', 'Sea'));
+    if (v.masks === 4) {
+      if (v.surface != null) fila(t('Altitud aprox.', 'Approx. elevation'), `${num(v.surface)} m`);
+    } else {
+      if (v.thickness != null) fila(t('Espesor de hielo', 'Ice thickness'), `${num(v.thickness)} m`);
+      if (v.bed != null) fila(t('Lecho rocoso', 'Bedrock'), `${num(v.bed)} m`);
+      if (v.bed_uncertainty != null) fila(t('Incertidumbre del lecho', 'Bed uncertainty'), `± ${num(v.bed_uncertainty)} m`);
+      fila(t('Mediciones de espesor', 'Thickness measurements'),
+        v.survey_count ? num(v.survey_count) : t('ninguna en la celda (interpolado)', 'none in the cell (interpolated)'));
+    }
+    $('gpd-bm3-nota').textContent = t(
+      'Pritchard et al. (2025). Tipo de superficie a 500 m; cotas de la grilla de 5 km.',
+      'Pritchard et al. (2025). Surface type at 500 m; elevations from the 5 km grid.');
   }
 
   function cerrarDetalle() {
