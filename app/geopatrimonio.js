@@ -1,41 +1,124 @@
 // Pestaña "Geopatrimonio antártico": inventario de geositios del EG-GEOCON (SCAR)
 // sobre los 9 Geological Frameworks. Script clásico (no módulo) que expone
 // window.initGeopatrimonio(); app.js lo llama al abrir la pestaña.
+// Bilingüe: usa window.t(es, en) y window.LANG de i18n.js.
 (function () {
   'use strict';
 
-  // Los 9 Geological Frameworks del EG-GEOCON. Nombres oficiales en inglés,
-  // resumen en español. Colores alineados con antartica_frameworks.geojson.
+  const t = window.t || (es => es);
+  const EN = window.LANG === 'en';
+
+  // Los 9 Geological Frameworks del EG-GEOCON. Nombre oficial en inglés,
+  // nombre corto y resumen en ambos idiomas. Colores alineados con antartica_frameworks.geojson.
   const FRAMEWORKS = [
     { n: 1, en: 'Archean cratons', es: 'Cratones arqueanos', color: '#9e9e9e',
-      resumen: 'Las rocas más antiguas del continente: núcleos continentales de más de 2.500 Ma y la vida temprana.' },
+      resumen: 'Las rocas más antiguas del continente: núcleos continentales de más de 2.500 Ma y la vida temprana.',
+      summary: 'The oldest rocks on the continent: continental nuclei older than 2,500 Ma, and early life.' },
     { n: 2, en: 'Proterozoic orogens and Neoproterozoic–early Palaeozoic rifted margins', es: 'Orógenos proterozoicos y márgenes de rift', color: '#8d6e63',
-      resumen: 'Formación y ruptura de Rodinia; cinturones orogénicos proterozoicos.' },
+      resumen: 'Formación y ruptura de Rodinia; cinturones orogénicos proterozoicos.',
+      summary: 'Assembly and breakup of Rodinia; Proterozoic orogenic belts.' },
     { n: 3, en: 'Gondwana amalgamation and breakup', es: 'Ensamble y ruptura de Gondwana', color: '#7e57c2',
-      resumen: 'Orogenia Ross, suturas Pan-Africanas, Beacon Supergroup y la gran provincia ígnea Ferrar.' },
+      resumen: 'Orogenia Ross, suturas Pan-Africanas, Beacon Supergroup y la gran provincia ígnea Ferrar.',
+      summary: 'Ross Orogeny, Pan-African sutures, Beacon Supergroup and the Ferrar large igneous province.' },
     { n: 4, en: "Geological history of Antarctica's active margin and West Antarctic rift system", es: 'Margen activo y rift antártico occidental', color: '#ef6c00',
-      resumen: 'Subducción y arcos magmáticos de la Península Antártica, arco de Scotia, Bransfield y volcanismo del rift.' },
+      resumen: 'Subducción y arcos magmáticos de la Península Antártica, arco de Scotia, Bransfield y volcanismo del rift.',
+      summary: 'Subduction and magmatic arcs of the Antarctic Peninsula, Scotia Arc, Bransfield and rift volcanism.' },
     { n: 5, en: 'The Cretaceous–Palaeogene (K-Pg) transition', es: 'Transición Cretácico-Paleógeno (K-Pg)', color: '#c62828',
-      resumen: 'Registros paleontológicos y geoquímicos de la extinción masiva del fin del Cretácico.' },
+      resumen: 'Registros paleontológicos y geoquímicos de la extinción masiva del fin del Cretácico.',
+      summary: 'Palaeontological and geochemical records of the end-Cretaceous mass extinction.' },
     { n: 6, en: 'Cenozoic glacial history', es: 'Historia glacial cenozoica', color: '#3498db',
-      resumen: 'Nacimiento y fluctuaciones del manto de hielo, nivel del mar y hielo antiguo.' },
+      resumen: 'Nacimiento y fluctuaciones del manto de hielo, nivel del mar y hielo antiguo.',
+      summary: 'Birth and fluctuations of the ice sheet, sea level and ancient ice.' },
     { n: 7, en: 'Meteorites and evidence of impacts', es: 'Meteoritos y evidencias de impacto', color: '#f1c40f',
-      resumen: 'Campos de hielo azul que concentran meteoritos; la Antártica aporta la mayoría de los recuperados en el mundo.' },
+      resumen: 'Campos de hielo azul que concentran meteoritos; la Antártica aporta la mayoría de los recuperados en el mundo.',
+      summary: 'Blue-ice fields that concentrate meteorites; Antarctica yields most of the meteorites recovered worldwide.' },
     { n: 8, en: 'Subglacial water bodies, deposits and morphological features', es: 'Agua, depósitos y formas subglaciales', color: '#26a69a',
-      resumen: 'Lagos subglaciales, sedimentos y relieve bajo el hielo.' },
+      resumen: 'Lagos subglaciales, sedimentos y relieve bajo el hielo.',
+      summary: 'Subglacial lakes, sediments and landforms beneath the ice.' },
     { n: 9, en: 'Geological features or materials which cannot be included in other frameworks', es: 'Otros rasgos geológicos', color: '#78909c',
-      resumen: 'Minerales, rocas, fósiles, suelos o estructuras que no encajan en los otros ocho.' },
+      resumen: 'Minerales, rocas, fósiles, suelos o estructuras que no encajan en los otros ocho.',
+      summary: 'Minerals, rocks, fossils, soils or structures that do not fit the other eight.' },
   ];
   const FW = Object.fromEntries(FRAMEWORKS.map(f => [f.n, f]));
 
   const ESTATUS = {
-    aprobado: { label: 'Aprobado', color: '#5fb878' },
-    nominado: { label: 'Nominado 2026–2028', color: '#e0a83a' },
-    potencial: { label: 'Candidato propio', color: '#9b59b6' },
-    aspa: { label: 'ASPA (Tratado Antártico)', color: '#e74c3c' },
+    aprobado: { label: t('Aprobado', 'Approved'), color: '#5fb878' },
+    nominado: { label: t('Nominado 2026–2028', 'Nominated 2026–2028'), color: '#e0a83a' },
+    potencial: { label: t('Candidato propio', 'Own candidate'), color: '#9b59b6' },
+    aspa: { label: t('ASPA (Tratado Antártico)', 'ASPA (Antarctic Treaty)'), color: '#e74c3c' },
+  };
+
+  // Traducción de los geositios SCAR oficiales (el GeoJSON está en español).
+  // Si se agrega un geositio al GeoJSON sin entrada aquí, se muestra en español.
+  const GEOSITIOS_EN = {
+    'GEOCON-GF5-01': { nombre: 'Cretaceous–Palaeogene (K-Pg) transition, Seymour (Marambio) Island',
+      descripcion: 'One of the best records of the K-Pg boundary on the planet and the only confirmed outcrop in Antarctica. The first geosite selected through the SCAR method.',
+      nota: 'Official coordinate of the geosite centre, not the gazetteer one.' },
+    'GEOCON-GF1-01': { nombre: 'Torckler-Tang Øy layered complex, Rauer Islands',
+      descripcion: 'Mafic-ultramafic intrusion of 3280–3300 Ma, one of the oldest known layered igneous complexes. It preserves syn-magmatic structures: graded and rhythmic layering and pyroxenitic cumulates.' },
+    'GEOCON-GF1-02': { nombre: 'Taynaya paragneiss, Vestfold Hills',
+      descripcion: 'Late Archean ultra-magnesian chemical metasediments: almost pure sapphirine-spinel-enstatite, virtually iron-free.' },
+    'GEOCON-GF1-03': { nombre: 'Shcherbinina layered complex, Rauer Islands',
+      descripcion: 'Layered mafic complex of 2840 Ma (diorite-ferrodiorite-ferrogabbro) metamorphosed under granulite facies, with graded igneous layering and relict ophitic textures.' },
+    'GEOCON-GF1-04': { nombre: 'Mount Sones tonalitic orthogneiss, Enderby Land',
+      descripcion: 'Eoarchean lithology dated at ~3850 Ma. Its zircon U-Pb ages drove research into nanoscale Pb behaviour. Approved as IUGS Third 100 together with Mount Riiser-Larsen.' },
+    'GEOCON-GF1-05': { nombre: 'Mount Riiser-Larsen UHT metamorphism, Enderby Land',
+      descripcion: 'Defining UHT assemblage sapphirine + orthopyroxene + quartz, with osumilite and isoclinal folding from UHT deformation. Approved as IUGS Third 100 together with Mount Sones.' },
+    'GEOCON-GF1-06': { nombre: 'Casey Bay beryllium pegmatites, Enderby Land',
+      descripcion: 'The only known occurrence in the world of high-temperature beryllium mineralisation.',
+      nota: 'Pegmatite locality within Casey Bay.' },
+    'GEOCON-GF7-01': { nombre: 'Yamato Mountains meteorite fields',
+      descripcion: '~14,000 meteorites recovered from the blue-ice fields, one of the main sources worldwide. The collection is curated at NIPR. Approved as IUGS Third 100.' },
+    'GEOCON-GF3-N1': { nombre: 'Rundvågshetta, Lützow-Holm Complex',
+      descripcion: 'High- to ultra-high-temperature pelitic and mafic granulites recording late Neoproterozoic events (~600 to ~530 Ma) during Gondwana amalgamation.' },
+    'GEOCON-GF3-N2': { nombre: 'Sør Rondane Mountains',
+      descripcion: 'Record of two Neoproterozoic metamorphic events (~600 and ~550 Ma) and a multi-stage collisional history. Type locality of the mineral dissakisite-(Ce).' },
+    'GEOCON-GF3-N3': { nombre: 'Trollslottet intrusive complex, Filchnerfjella (central Dronning Maud Land)',
+      descripcion: 'Late-magmatic fluid infiltration in the final phase of the Pan-African orogen. The alteration zones extend for hundreds of km: a textbook example on a global scale.' },
+    'GEOCON-GF3-N4': { nombre: 'Jutulhogget gneiss (central Dronning Maud Land)',
+      descripcion: 'Polyphase tectonometamorphic evolution of the Maud Belt, from the Mesoproterozoic to the Ediacaran-Cambrian orogeny. Anatectic melts can be traced from source to dyke.' },
+    'GEOCON-GF3-N5': { nombre: 'Fremouw Peak silicified peat',
+      descripcion: 'Middle-Late Triassic permineralised peat with flora, fungi and a cyanobacterium. Permineralisation preserves cell-level anatomy, which is rare in the global plant record.' },
+    'GEOCON-GF3-N6': { nombre: 'Skaar Ridge silicified peat, Beardmore Glacier',
+      descripcion: 'Upper Permian peat with permineralised Glossopteris flora. Fossil growth rings provide palaeoclimate data.' },
+    'GEOCON-GF3-N7': { nombre: 'The Palisades',
+      descripcion: 'Contact between the folded Neoproterozoic Goldie Formation and the overlying Cambrian Shackleton Limestone. NOTE: the presentation states that additional geological justification was requested and that it is NOT being considered as a nomination for now.' },
+    'GEOCON-GF4-N1': { nombre: 'Permian-Mesozoic record of Hope Bay',
+      descripcion: 'At least four sedimentary, volcanic and plutonic units forming a very complete record of the Antarctic Peninsula active margin, from the Permo-Triassic to the Cretaceous.' },
+    'GEOCON-GF4-N2': { nombre: 'Dufek layered mafic intrusion',
+      descripcion: 'One of the largest layered mafic intrusions in the world: >6,600 km² exposed and 8–9 km thick. Emplaced around 183 Ma during Gondwana breakup; probable feeder of the Ferrar basalts.',
+      nota: 'Resolved to Dufek Massif (Pensacola), not Dufek Coast or Dufekfjellet, which are other features with the same name.' },
+  };
+
+  function nombre(p) { return (EN && GEOSITIOS_EN[p.codigo]?.nombre) || p.nombre || p.name || t('Sin nombre', 'Unnamed'); }
+  function descripcion(p) { return (EN && GEOSITIOS_EN[p.codigo]?.descripcion) || p.descripcion || p.interes || '—'; }
+  function notaUbicacion(p) { return (EN && GEOSITIOS_EN[p.codigo]?.nota) || p.nota_ubicacion; }
+  function origenCoord(p) {
+    if (EN && p.origen_coordenada === 'coordenada oficial del documento') return 'official coordinate from the document';
+    return p.origen_coordenada;
+  }
+
+  // Nombres de unidades GeoMAP: vienen en inglés con algunos términos en español.
+  const UNIDAD_EN = [['Jurásico-Paleógeno', 'Jurassic–Palaeogene'], ['Triásico-Cretácico', 'Triassic–Cretaceous'],
+    ['Devónico-Triásico', 'Devonian–Triassic'], ['Jurásico', 'Jurassic'], ['lavas y piroclásticos', 'lavas and pyroclastics']];
+  function nombreUnidad(p) {
+    let n = (p.nombre || '').replace(/^\[\d+\]\s*/, '');
+    if (EN) for (const [a, b] of UNIDAD_EN) n = n.replace(a, b);
+    return n;
+  }
+
+  // Mapa base: unidades geológicas (21 clases GeoMAP) o contextos (9 GF del EG-GEOCON).
+  const BASES = {
+    unidades: { archivo: 'data/web/antartica_unidades.geojson', opacidad: 0.6 },
+    contextos: { archivo: 'data/web/antartica_contextos.geojson', opacidad: 0.55 },
   };
 
   const S = {
+    base: 'unidades',
+    capasBase: {},      // clave → L.GeoJSON (se carga una vez)
+    datosBase: {},
+    fotos: {},          // codigo → { lamina, fotos[] }
+    renderer: null,
     map: null,
     oficiales: [],      // features aprobado + nominado
     potenciales: [],    // potencial del catálogo + candidatos bibliométricos
@@ -81,14 +164,75 @@
       else S.potenciales.push(f);
     }
     for (const f of prop.features) S.potenciales.push(f);
+    S.fotos = await fetch('data/fotos/indice.json').then(r => r.json()).catch(() => ({}));
+  }
+
+  // ---------- Mapa base geológico ----------
+  async function mostrarBase(clave) {
+    S.base = clave;
+    document.querySelectorAll('#geopat-base button').forEach(b => b.classList.toggle('active', b.dataset.base === clave));
+    for (const [k, capa] of Object.entries(S.capasBase)) if (k !== clave) S.map.removeLayer(capa);
+    renderLeyenda();
+    if (!clave || clave === 'ninguna') return;
+    const status = $('geopat-base-status');
+    if (!S.capasBase[clave]) {
+      status.textContent = t('Cargando capa…', 'Loading layer…');
+      try {
+        S.datosBase[clave] = await fetch(BASES[clave].archivo).then(r => r.json());
+      } catch (e) {
+        status.textContent = t('No se pudo cargar la capa.', 'Could not load the layer.');
+        return;
+      }
+      S.capasBase[clave] = L.geoJSON(S.datosBase[clave], {
+        renderer: S.renderer,
+        style: f => {
+          const c = clave === 'contextos' ? (FW[+f.properties.framework] || {}).color : f.properties.color;
+          return { color: c, weight: 0.6, fillColor: c, fillOpacity: BASES[clave].opacidad, opacity: 0.9 };
+        },
+        onEachFeature: (f, layer) => {
+          const p = f.properties;
+          const txt = clave === 'contextos'
+            ? `GF${p.framework} · ${EN ? FW[+p.framework].en : FW[+p.framework].es}`
+            : nombreUnidad(p);
+          layer.bindTooltip(txt, { sticky: true });
+        },
+      });
+      status.textContent = '';
+      renderLeyenda();
+    }
+    if (S.base !== clave) return;           // el usuario cambió mientras cargaba
+    S.capasBase[clave].addTo(S.map);
+    S.capasBase[clave].bringToBack();
+    if (S.layerOficiales) S.layerOficiales.bringToFront();
+  }
+
+  function renderLeyenda() {
+    const box = $('geopat-leyenda');
+    box.replaceChildren();
+    // En "contextos" la lista de los 9 GF de más abajo ya es la leyenda.
+    const visible = S.base === 'unidades';
+    box.hidden = !visible;
+    $('geopat-fw-nota').hidden = S.base !== 'contextos';
+    if (!visible) return;
+    const datos = S.datosBase.unidades;
+    if (!datos) return;
+    for (const f of datos.features) {
+      const p = f.properties;
+      if (String(p.simplecode) === '10') continue;          // agua/hielo estacional, no es roca
+      const li = el('li', 'gp-ley');
+      const sw = el('span', 'swatch'); sw.style.background = p.color;
+      li.append(sw, el('span', null, nombreUnidad(p)));
+      box.append(li);
+    }
   }
 
   // ---------- Mapa ----------
   function iniciarMapa() {
+    S.renderer = L.canvas({ padding: 0.5 });
     S.map = L.map('geopat-map', { crs: crs(), center: [-90, 0], zoom: 2, minZoom: 1, maxZoom: 7 });
     L.tileLayer.wms('https://gibs.earthdata.nasa.gov/wms/epsg3031/best/wms.cgi', {
       layers: 'BlueMarble_ShadedRelief_Bathymetry', format: 'image/jpeg', transparent: false,
-      attribution: 'NASA GIBS / Blue Marble · Geositios: SCAR EG-GEOCON',
+      attribution: 'NASA GIBS / Blue Marble · ' + t('Geositios', 'Geosites') + ': SCAR EG-GEOCON',
     }).addTo(S.map);
     fetch('data/add_coastline_rock_coastline.geojson').then(r => r.json()).then(d => {
       S.layerCosta = L.geoJSON(d, { style: { color: '#cfd8dc', weight: 0.7, opacity: 0.6 }, interactive: false }).addTo(S.map);
@@ -108,7 +252,7 @@
       fillColor: fw ? fw.color : '#888',
       fillOpacity: aprobado ? 0.95 : 0.6,
     });
-    m.bindTooltip(p.nombre, { direction: 'top', offset: [0, -6] });
+    m.bindTooltip(nombre(p), { direction: 'top', offset: [0, -6] });
     m.on('click', () => mostrarDetalle(f));
     return m;
   }
@@ -142,7 +286,7 @@
     S.layerPotenciales = L.geoJSON({ type: 'FeatureCollection', features: S.potenciales }, {
       pointToLayer: (f, ll) => L.circleMarker(ll, {
         radius: 4, color: '#9b59b6', weight: 1.5, fillColor: '#9b59b6', fillOpacity: 0.25,
-      }).bindTooltip(f.properties.nombre + ' · candidato', { direction: 'top' })
+      }).bindTooltip(nombre(f.properties) + ' · ' + t('candidato', 'candidate'), { direction: 'top' })
         .on('click', () => mostrarDetalle(f)),
     }).addTo(S.map);
     if (S.layerOficiales) S.layerOficiales.bringToFront();
@@ -167,13 +311,15 @@
     const espera = S.oficiales.filter(f => f.properties.en_espera).length;
     const box = $('geopat-cifras');
     box.replaceChildren();
-    for (const [v, t] of [[n('aprobado'), 'aprobados'], [iugs, 'IUGS Third 100'], [n('nominado'), 'nominados'], [9, 'frameworks']]) {
+    for (const [v, txt] of [[n('aprobado'), t('aprobados', 'approved')], [iugs, 'IUGS Third 100'],
+                            [n('nominado'), t('nominados', 'nominated')], [9, 'frameworks']]) {
       const c = el('div', 'gp-cifra');
-      c.append(el('strong', null, String(v)), el('span', null, t));
+      c.append(el('strong', null, String(v)), el('span', null, txt));
       box.append(c);
     }
     $('geopat-nota-espera').textContent = espera
-      ? `${espera} de los nominados está en espera: SCAR pidió justificación geológica adicional.`
+      ? t(`${espera} de los nominados está en espera: SCAR pidió justificación geológica adicional.`,
+          `${espera} of the nominated sites is on hold: SCAR requested additional geological justification.`)
       : '';
     $('geopat-n-pot').textContent = S.potenciales.length;
     $('geopat-n-aspa').textContent = S.aspas.length;
@@ -187,9 +333,10 @@
       const li = el('li', 'gp-fw' + (S.filtroFw.has(fw.n) ? ' active' : '') + (total ? '' : ' vacio'));
       const sw = el('span', 'swatch'); sw.style.background = fw.color;
       const txt = el('div', 'gp-fw-txt');
-      txt.append(el('div', 'gp-fw-nom', `GF${fw.n} · ${fw.es}`), el('div', 'gp-fw-en', fw.en));
+      if (EN) txt.append(el('div', 'gp-fw-nom', `GF${fw.n} · ${fw.en}`));
+      else txt.append(el('div', 'gp-fw-nom', `GF${fw.n} · ${fw.es}`), el('div', 'gp-fw-en', fw.en));
       li.append(sw, txt, el('span', 'gp-fw-n', total ? String(total) : '—'));
-      li.title = fw.resumen;
+      li.title = t(fw.resumen, fw.summary);
       li.addEventListener('click', () => {
         if (S.filtroFw.has(fw.n)) S.filtroFw.delete(fw.n); else S.filtroFw.add(fw.n);
         renderOficiales();
@@ -211,10 +358,10 @@
       const li = el('li', 'gp-item' + (S.seleccion === p.codigo ? ' active' : ''));
       const sw = el('span', 'swatch'); sw.style.background = (FW[p.framework_n] || {}).color || '#888';
       const txt = el('div');
-      txt.append(el('div', 'gp-item-nom', p.nombre));
+      txt.append(el('div', 'gp-item-nom', nombre(p)));
       const meta = el('div', 'gp-item-meta', `GF${p.framework_n} · ${ESTATUS[p.estatus].label}`);
       if (p.iugs_third_100) meta.append(el('span', 'gp-tag iugs', 'IUGS'));
-      if (p.en_espera) meta.append(el('span', 'gp-tag espera', 'en espera'));
+      if (p.en_espera) meta.append(el('span', 'gp-tag espera', t('en espera', 'on hold')));
       txt.append(meta);
       li.append(sw, txt);
       li.addEventListener('click', () => {
@@ -234,27 +381,70 @@
     $('tab-geopat').classList.add('with-detail');
     setTimeout(() => S.map.invalidateSize(), 50);
 
-    $('gpd-nombre').textContent = p.nombre || p.name || 'Sin nombre';
+    $('gpd-nombre').textContent = nombre(p);
     const badges = $('gpd-badges');
     badges.replaceChildren();
     const est = ESTATUS[p.estatus] || ESTATUS.potencial;
     const b1 = el('span', null, est.label); b1.style.background = est.color; b1.style.color = '#111';
     badges.append(b1, el('span', null, p.codigo || ''));
     if (p.iugs_third_100) { const b = el('span', null, 'IUGS Third 100'); b.style.background = '#f1c40f'; b.style.color = '#111'; badges.append(b); }
-    if (p.en_espera) badges.append(el('span', null, 'En espera'));
+    if (p.en_espera) badges.append(el('span', null, t('En espera', 'On hold')));
 
     const fw = FW[p.framework_n];
-    $('gpd-fw').textContent = fw ? `GF${fw.n} — ${fw.en}` : (p.framework || 'Sin asignar');
-    $('gpd-fw-es').textContent = fw ? fw.resumen : (p.framework_source ? `Asignación: ${p.framework_source}` : '');
-    $('gpd-desc').textContent = p.descripcion || p.interes || '—';
+    $('gpd-fw').textContent = fw ? `GF${fw.n} — ${fw.en}` : (p.framework || t('Sin asignar', 'Unassigned'));
+    $('gpd-fw-es').textContent = fw ? t(fw.resumen, fw.summary)
+      : (p.framework_source ? t('Asignación: ', 'Assignment: ') + p.framework_source : '');
+    $('gpd-desc').textContent = descripcion(p);
     const [lon, lat] = f.geometry.coordinates;
-    $('gpd-coord').textContent = `${Math.abs(lat).toFixed(3)}° S, ${Math.abs(lon).toFixed(3)}° ${lon < 0 ? 'O' : 'E'}`;
-    $('gpd-origen').textContent = [p.origen_coordenada, p.nota_ubicacion].filter(Boolean).join('. ') || '—';
+    $('gpd-coord').textContent = `${Math.abs(lat).toFixed(3)}° S, ${Math.abs(lon).toFixed(3)}° ${lon < 0 ? t('O', 'W') : 'E'}`;
+    $('gpd-origen').textContent = [origenCoord(p), notaUbicacion(p)].filter(Boolean).join('. ') || '—';
     $('gpd-fuente').textContent = p.fuente || '—';
+    renderFotos(p);
     $('gpd-aviso').textContent = p.estatus === 'potencial'
-      ? 'Candidato propio del inventario, no evaluado por SCAR. Su framework usa la numeración antigua del proyecto y puede no coincidir con los GF oficiales.'
-      : p.estatus === 'aspa' ? 'Área Antártica Especialmente Protegida: figura de protección del Tratado Antártico, no un geositio.' : '';
+      ? t('Candidato propio del inventario, no evaluado por SCAR. Su framework usa la numeración antigua del proyecto y puede no coincidir con los GF oficiales.',
+          'Own inventory candidate, not assessed by SCAR. Its framework uses the project\'s older numbering and may not match the official GFs. Description in Spanish.')
+      : p.estatus === 'aspa'
+        ? t('Área Antártica Especialmente Protegida: figura de protección del Tratado Antártico, no un geositio.',
+            'Antarctic Specially Protected Area: a protection category of the Antarctic Treaty, not a geosite.')
+        : '';
     renderLista(S.oficiales.filter(filtrar));
+  }
+
+  // Galería de la ficha: fotos extraídas de la presentación EG-GEOCON (Oslo 2026).
+  function renderFotos(p) {
+    const box = $('gpd-fotos');
+    box.replaceChildren();
+    const info = S.fotos[p.codigo];
+    if (!info || !info.fotos.length) {
+      box.hidden = !(p.estatus === 'aprobado' || p.estatus === 'nominado');
+      box.append(el('p', 'gp-sin-foto', t('Sin foto en la presentación EG-GEOCON.', 'No photo in the EG-GEOCON presentation.')));
+      return;
+    }
+    box.hidden = false;
+    const grande = el('img', 'gp-foto');
+    const link = el('a'); link.target = '_blank'; link.rel = 'noopener'; link.append(grande);
+    const mini = el('div', 'gp-minis');
+    const elegir = (archivo, boton) => {
+      grande.src = 'data/fotos/' + archivo;
+      grande.alt = nombre(p);
+      link.href = grande.src;
+      mini.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === boton));
+    };
+    info.fotos.forEach((archivo, i) => {
+      if (info.fotos.length < 2) return;
+      const b = el('button');
+      const im = el('img'); im.src = 'data/fotos/' + archivo; im.alt = ''; im.loading = 'lazy';
+      b.append(im);
+      b.addEventListener('click', () => elegir(archivo, b));
+      mini.append(b);
+      if (i === 0) setTimeout(() => b.classList.add('active'));
+    });
+    elegir(info.fotos[0], null);
+    const esLamina = info.fotos[0].endsWith('-lamina.jpg');
+    const credito = el('p', 'gp-credito', t(
+      `${esLamina ? 'Lámina' : 'Imagen'}: presentación EG-GEOCON, SCAR Open Science Conference, Oslo 2026 (lámina ${info.lamina}).`,
+      `${esLamina ? 'Slide' : 'Image'}: EG-GEOCON presentation, SCAR Open Science Conference, Oslo 2026 (slide ${info.lamina}).`));
+    box.append(link, mini, credito);
   }
 
   function cerrarDetalle() {
@@ -278,6 +468,8 @@
     $('geopat-fw-reset').addEventListener('click', () => { S.filtroFw.clear(); renderOficiales(); });
     document.querySelector('#geopat-detalle .close').addEventListener('click', cerrarDetalle);
     $('geopat-vista').addEventListener('click', () => S.map.flyTo([-90, 0], 2, { duration: 0.8 }));
+    document.querySelectorAll('#geopat-base button').forEach(b =>
+      b.addEventListener('click', () => mostrarBase(b.dataset.base)));
   }
 
   let iniciado = false;
@@ -290,9 +482,10 @@
       await cargarDatos();
       renderResumen();
       renderOficiales();
+      mostrarBase(S.base);
     } catch (e) {
       console.error('[geopatrimonio]', e);
-      $('geopat-lista').replaceChildren(el('li', 'muted', 'No se pudo cargar antartica_geositios.geojson.'));
+      $('geopat-lista').replaceChildren(el('li', 'muted', t('No se pudo cargar antartica_geositios.geojson.', 'Could not load antartica_geositios.geojson.')));
     }
   };
 })();

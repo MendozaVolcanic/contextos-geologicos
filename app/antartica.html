@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en" data-lang-default="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-en="SCAR Geoheritage · EG-GEOCON">SCAR Geoheritage · EG-GEOCON</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.2/proj4.js"></script>
+  <script src="https://unpkg.com/proj4leaflet@1.0.2/src/proj4leaflet.js"></script>
+  <!-- Heatmap plugin -->
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+  <link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.117/Build/Cesium/Widgets/widgets.css" />
+  <script src="https://cesium.com/downloads/cesiumjs/releases/1.117/Build/Cesium/Cesium.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- COG / GeoTIFF rendering en el cliente (range-requests sobre COG) -->
+  <script src="https://unpkg.com/georaster@1.6.0/dist/georaster.browser.bundle.min.js"></script>
+  <script src="https://unpkg.com/georaster-layer-for-leaflet@3.10.0/dist/georaster-layer-for-leaflet.min.js"></script>
+  <script src="https://unpkg.com/chroma-js@2.4.2/chroma.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="i18n.js"></script>
+</head>
+<body data-sitio="antartica">
+  <header class="topbar">
+    <h1>SCAR Geoheritage <span class="muted">· EG-GEOCON</span></h1>
+    <nav class="tabs">
+      <button class="tab active" data-tab="geopat" data-en="Geological map">Mapa geológico</button>
+      <button class="tab" data-tab="bedmap" data-en="BedMap (ice-free Antarctica)">BedMap (Antártica sin hielo)</button>
+      <button class="tab" data-tab="stats" data-en="Bibliometrics">Bibliometría</button>
+      <button class="tab" data-tab="acerca" data-en="About">Acerca</button>
+    </nav>
+    <a class="site-link" href="https://contextos-geologicos.netlify.app" data-en="Chile →">Chile →</a>
+    <div class="lang-switch" title="Idioma / Language"><button data-lang="es">ES</button><button data-lang="en">EN</button></div>
+  </header>
+
+  <main>
+    <!-- Geopatrimonio antártico -->
+    <section id="tab-geopat" class="tab-panel active">
+      <aside class="sidebar">
+        <h2 class="gp-titulo" data-en="Antarctic geosites">Geositios antárticos</h2>
+        <p class="gp-intro" data-en="The SCAR Expert Group on Geoconservation (<strong>EG-GEOCON</strong>) is building the first inventory of Antarctic geosites. Each geosite is assessed within one of <strong>9 Geological Frameworks</strong>, the main chapters of the continent&#39;s geological history.">
+          El grupo de expertos en geoconservación del SCAR (<strong>EG-GEOCON</strong>) arma el primer
+          inventario de geositios de la Antártica. Cada geositio se evalúa dentro de uno de
+          <strong>9 Geological Frameworks</strong>, que son los grandes capítulos de la historia geológica del continente.
+        </p>
+        <div id="geopat-cifras" class="gp-cifras"></div>
+        <p id="geopat-nota-espera" class="muted gp-nota"></p>
+
+        <div class="filter-group">
+          <label data-en="Base map">Mapa base</label>
+          <div id="geopat-base" class="gp-seg">
+            <button data-base="unidades" data-en="Geological units">Unidades geológicas</button>
+            <button data-base="contextos" data-en="Geological contexts">Contextos geológicos</button>
+            <button data-base="ninguna" data-en="None">Ninguno</button>
+          </div>
+          <p id="geopat-base-status" class="muted gp-nota"></p>
+          <ul id="geopat-leyenda" class="gp-leyenda"></ul>
+        </div>
+
+        <div class="filter-group" id="geopat-estatus">
+          <label data-en="SCAR geosites">Geositios SCAR</label>
+          <label class="checkbox"><input type="checkbox" value="aprobado" checked /> <span class="gp-dot" style="border-color:#fff"></span> <span data-en="Approved">Aprobados</span></label>
+          <label class="checkbox"><input type="checkbox" value="nominado" checked /> <span class="gp-dot gp-dot-dash"></span> <span data-en="Nominated 2026–2028">Nominados 2026–2028</span></label>
+          <label class="checkbox"><input type="checkbox" id="geopat-iugs" /> <span data-en="IUGS Third 100 only">Solo IUGS Third 100</span> <span class="gp-dot" style="border-color:#f1c40f;border-width:3px"></span></label>
+        </div>
+        <div class="filter-group">
+          <label data-en="Context layers">Capas de contexto</label>
+          <label class="checkbox"><input type="checkbox" id="geopat-pot" /> <span data-en="Own candidates">Candidatos propios</span> (<span id="geopat-n-pot">…</span>)</label>
+          <label class="checkbox"><input type="checkbox" id="geopat-aspa" /> <span data-en="Antarctic Treaty ASPAs">ASPA del Tratado Antártico</span> (<span id="geopat-n-aspa">…</span>)</label>
+        </div>
+
+        <h3><span data-en="The 9 Geological Frameworks">Los 9 Geological Frameworks</span> <button id="geopat-fw-reset" class="gp-link" data-en="show all">ver todos</button></h3>
+        <p id="geopat-fw-nota" class="muted gp-nota" hidden data-en="The colours on the map are these 9 contexts. Click one to filter the geosites.">Los colores del mapa son estos 9 contextos. Haz clic en uno para filtrar los geositios.</p>
+        <ul id="geopat-fw" class="gp-fw-list"></ul>
+
+        <h3><span data-en="Geosites on the map">Geositios en el mapa</span> (<span id="geopat-n-visibles">0</span>) <button id="geopat-vista" class="gp-link" data-en="full view">vista completa</button></h3>
+        <ul id="geopat-lista" class="gp-lista"></ul>
+
+        <p class="muted gp-fuentes" data-en="Sources: SCAR ATCM XLIII (2021) Att. A; EG-GEOCON workshop presentation, Oslo OSC 2026. Coordinates from the SCAR Composite Gazetteer unless the record says otherwise.">
+          Fuentes: SCAR ATCM XLIII (2021) Att. A; presentación del workshop EG-GEOCON, Oslo OSC 2026.
+          Coordenadas del SCAR Composite Gazetteer salvo que la ficha diga otra cosa.
+        </p>
+      </aside>
+      <div id="geopat-map"></div>
+      <aside id="geopat-detalle" class="detail-panel hidden">
+        <button class="close" aria-label="Cerrar">×</button>
+        <h2 id="gpd-nombre"></h2>
+        <p class="badges" id="gpd-badges"></p>
+        <div id="gpd-fotos" class="gp-fotos"></div>
+        <h4>Framework</h4>
+        <p id="gpd-fw"></p>
+        <p id="gpd-fw-es" class="muted"></p>
+        <h4 data-en="Why it is heritage">Por qué es patrimonio</h4>
+        <p id="gpd-desc"></p>
+        <h4 data-en="Location">Ubicación</h4>
+        <p id="gpd-coord"></p>
+        <p id="gpd-origen" class="muted" style="font-size:0.8rem"></p>
+        <h4 data-en="Source">Fuente</h4>
+        <p id="gpd-fuente"></p>
+        <p id="gpd-aviso" class="gp-aviso"></p>
+      </aside>
+    </section>
+
+    <!-- BedMap -->
+    <section id="tab-bedmap" class="tab-panel">
+      <aside class="sidebar">
+        <h3 data-en="BedMap — ice-free Antarctica">BedMap — Antártica sin hielo</h3>
+        <p class="muted" style="font-size:0.85rem" data-en="Subglacial topography of Antarctica. BedMap3 (Pritchard et al., 2025) combines ~84M ice-thickness measurements and circum-Antarctic bathymetry into the current model of bedrock elevation beneath the ice.">
+          Topografía subglacial de la Antártica. BedMap3 (Pritchard et al., 2025) integra
+          ~84M de mediciones de espesor de hielo y batimetría circumantártica para producir el modelo
+          actual de elevación del lecho rocoso bajo el hielo.
+        </p>
+        <div class="filter-group">
+          <label data-en="Visible layer">Capa visible</label>
+          <label class="checkbox">
+            <input type="radio" name="bedmap-layer" value="bed" checked />
+            <span data-en="Bed elevation">Elevación del lecho (bed topography)</span>
+          </label>
+          <label class="checkbox">
+            <input type="radio" name="bedmap-layer" value="surface" />
+            <span data-en="Ice surface elevation">Elevación de la superficie de hielo</span>
+          </label>
+          <label class="checkbox">
+            <input type="radio" name="bedmap-layer" value="thickness" />
+            <span data-en="Ice thickness">Espesor de hielo</span>
+          </label>
+        </div>
+        <div class="filter-group">
+          <label class="checkbox">
+            <input type="checkbox" id="bedmap-grounding-line" checked />
+            <span data-en="Grounding line">Línea de aterramiento (grounding line)</span>
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" id="bedmap-coastline" checked />
+            <span data-en="MOA coastline">Línea de costa MOA</span>
+          </label>
+        </div>
+        <p id="bedmap-status" class="muted" style="font-size:0.75rem; margin-top:1rem;">
+          Cargando capa BedMap3…
+        </p>
+        <p class="muted" style="font-size:0.75rem; margin-top:1rem;">
+          <span data-en="Source:">Fuente:</span> <a href="https://www.bas.ac.uk/project/bedmap/" target="_blank">BAS BedMap3</a> ·
+          CC-BY 4.0
+        </p>
+      </aside>
+      <div id="bedmap-container" style="position:relative; flex:1;">
+        <div id="bedmap-map" style="position:absolute; inset:0;"></div>
+        <div id="bedmap-legend" style="position:absolute; bottom:1rem; right:1rem; background:rgba(15,20,25,0.85); padding:0.75rem 1rem; border-radius:6px; border:1px solid var(--border); font-size:0.75rem; max-width:240px;">
+          <div style="font-weight:600; margin-bottom:0.5rem;" id="bedmap-legend-title">Elevación del lecho (m)</div>
+          <div id="bedmap-legend-scale"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bibliometría SCAR -->
+    <section id="tab-stats" class="tab-panel">
+      <aside class="sidebar">
+        <h3 data-en="SCAR bibliometrics">Bibliometría SCAR</h3>
+        <p class="muted" style="font-size:0.85rem" data-en="Bibliometric analysis of SCAR proceedings plus 10 geoscience journals (Antarctic Science, Polar Record, Polar Science, Advances in Polar Science, Geology, EPSL, Quaternary Sci Rev, Tectonics, J Geol Soc London, Gondwana Research) against the SCAR Composite Gazetteer (22,338 place names).">
+          Análisis bibliométrico de actas SCAR + 10 journals geocientíficos
+          (Antarctic Science, Polar Record, Polar Science, Advances in Polar
+          Science, Geology, EPSL, Quaternary Sci Rev, Tectonics,
+          J Geol Soc London, Gondwana Research) sobre el SCAR Composite
+          Gazetteer (22.338 topónimos).
+        </p>
+        <h3 data-en="Metrics">Métricas</h3>
+        <p class="muted" style="font-size:0.85rem" id="stats-summary">Cargando…</p>
+        <h3>Reproducible</h3>
+        <p class="muted" style="font-size:0.75rem">
+          <code>bash docs/biblioteca/scar/download_all.sh</code><br>
+          <code>python scripts/fetch_openalex_abstracts.py</code><br>
+          <code>python scripts/analisis_actas_scar.py</code><br>
+          <code>python scripts/enrich_candidatos_framework.py</code>
+        </p>
+        <p class="muted" style="font-size:0.75rem">
+          <span data-en="Full report:">INFORME completo:</span> <a href="../docs/INFORME_bibliometria_SCAR.md">INFORME_bibliometria_SCAR.md</a>
+        </p>
+      </aside>
+      <div id="stats-container" style="flex:1; overflow-y:auto; padding:1.5rem 2rem;">
+        <h2 style="margin-top:0" data-en="Distribution by SCAR Framework">Distribución por Framework SCAR</h2>
+        <div style="position:relative; height:280px; max-width:680px;">
+          <canvas id="chart-frameworks"></canvas>
+        </div>
+
+        <h2 style="margin-top:2rem" data-en="Top 20 candidates by weighted_score">Top 20 candidatos por weighted_score</h2>
+        <div style="position:relative; height:520px; max-width:780px;">
+          <canvas id="chart-top-sites"></canvas>
+        </div>
+
+        <h2 style="margin-top:2rem" data-en="Mentions over time">Evolución temporal de las menciones</h2>
+        <p class="muted" style="font-size:0.85rem" data-en="How many documents in the corpus mention each site, per time bucket. &quot;Emerging&quot; sites have many 2020–2026 papers and few before 2015.">
+          Cuántos documentos del corpus mencionan cada sitio por bucket temporal.
+          Sitios "emergentes" tienen muchas pubs 2020-2026 y pocas pre-2015.
+        </p>
+        <div style="position:relative; height:420px; max-width:780px;">
+          <canvas id="chart-temporal"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Acerca -->
+    <section id="tab-acerca" class="tab-panel">
+      <div class="prose">
+        <h2>SCAR Geoheritage · EG-GEOCON</h2>
+        <p data-en="Viewer of the geoheritage inventory of the SCAR Expert Group on Geoconservation (EG-GEOCON). It brings together the approved and nominated geosites, the 9 Geological Frameworks used to assess them, the bedrock beneath the ice (BedMap3) and a bibliometric analysis that helps identify new candidates.">
+          Visor del inventario de geopatrimonio del grupo de expertos en geoconservación del SCAR (EG-GEOCON).
+          Reúne los geositios aprobados y nominados, los 9 Geological Frameworks con que se evalúan, el relieve
+          bajo el hielo (BedMap3) y un análisis bibliométrico que ayuda a identificar nuevos candidatos.
+        </p>
+        <h3 data-en="Sources">Fuentes</h3>
+        <ul>
+          <li data-en="SCAR EG-GEOCON — geosite selection method and Geological Frameworks; ATCM XLIII (2021) Att. A.">SCAR EG-GEOCON — método de selección de geositios y Geological Frameworks; ATCM XLIII (2021) Att. A.</li>
+          <li data-en="EG-GEOCON workshop presentation, SCAR Open Science Conference, Oslo 2026.">Presentación del workshop EG-GEOCON, SCAR Open Science Conference, Oslo 2026.</li>
+          <li>SCAR/GNS GeoMAP v2022.08 (Cox et al., 2023) — CC-BY 4.0.</li>
+          <li>BedMap3 (Pritchard et al., 2025) — BAS, CC-BY 4.0.</li>
+          <li>SCAR Composite Gazetteer of Antarctica.</li>
+          <li data-en="ASPAs: Quantarctica (Norwegian Polar Institute).">ASPA: Quantarctica (Norwegian Polar Institute).</li>
+        </ul>
+        <h3 data-en="Status">Estado</h3>
+        <p data-en="Working version. The frameworks map is classified from GeoMAP (simplified to 3 km): proportions between frameworks are reliable, absolute areas are not. Own candidates are not assessed by SCAR.">
+          Versión de trabajo. El mapa de frameworks se clasifica desde GeoMAP (simplificado a 3 km): las proporciones entre
+          frameworks son confiables, las áreas absolutas no. Los candidatos propios no están evaluados por SCAR.
+        </p>
+        <p data-en="Chile&#39;s geological contexts are in a separate viewer: <a href=&quot;https://contextos-geologicos.netlify.app&quot;>Geological Contexts of Chile</a>.">
+          Los contextos geológicos de Chile están en un visor aparte: <a href="https://contextos-geologicos.netlify.app">Contextos Geológicos de Chile</a>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="globo.js"></script>
+  <script src="geopatrimonio.js"></script>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

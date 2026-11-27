@@ -1,5 +1,11 @@
 // Contextos Geológicos — app principal
 // Stack: Leaflet vanilla, sin build. Datos en /app/data/*.
+// Lo usan dos páginas: index.html (Chile) y antartica.html (Antártica).
+// <body data-sitio="antartica"> fija la región; los controles que una página
+// no tiene se saltan con ?. y los chequeos de existencia.
+
+const t = window.t || (es => es);
+const SITIO = document.body.dataset.sitio === 'antartica' ? 'antartica' : 'chile';
 
 const state = {
   contextos: null,
@@ -10,7 +16,7 @@ const state = {
   layer: null,               // capa de contextos (CGT)
   baseLayer: null,           // capa base geológica
   selectedId: null,
-  filterRegion: 'chile',
+  filterRegion: SITIO,
   filterTypes: new Set(),
   filterAges: new Set(),
   showBase: true,
@@ -101,7 +107,7 @@ async function initStats() {
       .then(r => r.json());
     const feats = prop.features || [];
     if (!feats.length) {
-      document.getElementById('stats-summary').textContent = 'Sin datos. Corre el pipeline primero.';
+      document.getElementById('stats-summary').textContent = t('Sin datos. Corre el pipeline primero.', 'No data. Run the pipeline first.');
       return;
     }
 
@@ -110,10 +116,10 @@ async function initStats() {
     const totalHits = feats.reduce((s, f) => s + (f.properties.hits_count || 0), 0);
     const totalWS = feats.reduce((s, f) => s + (f.properties.weighted_score || 0), 0);
     document.getElementById('stats-summary').innerHTML =
-      `<strong>${feats.length}</strong> candidatos<br>` +
-      `<strong>${totalPubs}</strong> doc-mencion total<br>` +
-      `<strong>${totalHits}</strong> menciones brutas<br>` +
-      `<strong>${totalWS.toFixed(0)}</strong> weighted_score acumulado`;
+      `<strong>${feats.length}</strong> ${t('candidatos', 'candidates')}<br>` +
+      `<strong>${totalPubs}</strong> ${t('doc-mencion total', 'document-mentions in total')}<br>` +
+      `<strong>${totalHits}</strong> ${t('menciones brutas', 'raw mentions')}<br>` +
+      `<strong>${totalWS.toFixed(0)}</strong> ${t('weighted_score acumulado', 'cumulative weighted_score')}`;
 
     // ---- Chart 1: Distribución por framework ----
     const byFW = {};
@@ -127,7 +133,7 @@ async function initStats() {
       data: {
         labels: fwSorted.map(([k]) => k.length > 35 ? k.slice(0, 32) + '…' : k),
         datasets: [{
-          label: 'Candidatos',
+          label: t('Candidatos', 'Candidates'),
           data: fwSorted.map(([, v]) => v),
           backgroundColor: '#5fb878',
           borderColor: '#3a8c52',
@@ -224,7 +230,7 @@ let bedmapCurrentLayer = 'bed';
 
 const BEDMAP_LAYERS = {
   bed: {
-    title: 'Elevación del lecho (m)',
+    title: t('Elevación del lecho (m)', 'Bed elevation (m)'),
     // COG de BedMap3 (Pritchard 2025) reducido a 5 km, servido desde el repo.
     // Range-requests + GeoTIFF rendering en el cliente vía georaster-layer.
     cog: 'data/bedmap3_bed_5km.tif',
@@ -240,7 +246,7 @@ const BEDMAP_LAYERS = {
     ],
   },
   surface: {
-    title: 'Elevación superficial del hielo (m)',
+    title: t('Elevación superficial del hielo (m)', 'Ice surface elevation (m)'),
     cog: 'data/bedmap3_surface_5km.tif',
     scale: { min: 0, max: 4200 },
     palette: ['#f7fbff', '#c6dbef', '#6baed6', '#2171b5', '#08306b'],
@@ -253,7 +259,7 @@ const BEDMAP_LAYERS = {
     ],
   },
   thickness: {
-    title: 'Espesor de hielo (m)',
+    title: t('Espesor de hielo (m)', 'Ice thickness (m)'),
     cog: 'data/bedmap3_thickness_5km.tif',
     scale: { min: 0, max: 5000 },
     palette: ['#fff7fb', '#d0d1e6', '#74a9cf', '#0570b0', '#023858'],
@@ -307,7 +313,7 @@ async function applyBedmapLayer(key) {
   const cfg = BEDMAP_LAYERS[key];
   if (bedmapRaster) bedmapMap.removeLayer(bedmapRaster);
   const status = document.getElementById('bedmap-status');
-  if (status) status.textContent = `Cargando ${cfg.title}…`;
+  if (status) status.textContent = `${t("Cargando", "Loading")} ${cfg.title}…`;
 
   try {
     // Fetch del COG (range-requests soportado por GitHub Pages)
@@ -522,7 +528,7 @@ async function renderAntarticGeositiosLayer() {
         `<span style="color:#888;font-size:0.8em">${p.codigo || ''} · ${p.tipo || ''}</span><br>` +
         `<em>${p.interes || p.framework || ''}</em><br>` +
         `<small>${p.fuente || ''}</small><br>` +
-        (p.descripcion ? `<details><summary>Más info</summary>${p.descripcion}</details>` : '')
+        (p.descripcion ? `<details><summary>${t('Más info', 'More info')}</summary>${p.descripcion}</details>` : '')
       );
     },
   }).addTo(state.map);
@@ -762,7 +768,7 @@ function showDetail(p) {
   });
 }
 
-document.querySelector('.detail-panel .close').addEventListener('click', () => {
+document.querySelector('#detail-panel .close')?.addEventListener('click', () => {
   document.getElementById('detail-panel').classList.add('hidden');
   document.getElementById('tab-mapa').classList.remove('with-detail');
   setTimeout(() => state.map.invalidateSize(), 50);
@@ -783,17 +789,17 @@ function buildChipGroup(containerId, values, set) {
   });
 }
 
-document.getElementById('region-filter').addEventListener('change', e => {
+document.getElementById('region-filter')?.addEventListener('change', e => {
   state.filterRegion = e.target.value;
   renderContextos();
 });
 
-document.getElementById('toggle-base').addEventListener('change', e => {
+document.getElementById('toggle-base')?.addEventListener('change', e => {
   state.showBase = e.target.checked;
   renderBaseLayer();
 });
 
-document.getElementById('toggle-geositios').addEventListener('change', e => {
+document.getElementById('toggle-geositios')?.addEventListener('change', e => {
   state.showGeositios = e.target.checked;
   renderGeositiosLayer();
 });
@@ -911,7 +917,7 @@ function renderLexEntry(e) {
   detail.appendChild(dl);
 }
 
-document.getElementById('lex-search').addEventListener('input', renderLexList);
+document.getElementById('lex-search')?.addEventListener('input', renderLexList);
 
 function buildLexFilters() {
   const periods = [...new Set(state.lexico.entries.map(e => e.periodo))].sort();
@@ -926,19 +932,24 @@ function buildLexFilters() {
 
 // ---------- Bootstrap ----------
 async function main() {
-  initMap(state.filterRegion);
+  const hayMapa = !!document.getElementById('map');
+  if (hayMapa) initMap(state.filterRegion);
   const [ctxRes, lexRes] = await Promise.all([
     fetch('data/contextos.geojson').then(r => r.json()),
     fetch('data/lexico.json').then(r => r.json()),
   ]);
   state.contextos = ctxRes;
   state.lexico = lexRes;
-  buildLexFilters();
-  await renderContextos();
-  renderLexList();
+  const hayLexico = !!document.getElementById('lex-list');
+  if (hayLexico) buildLexFilters();
+  if (hayMapa) await renderContextos();
+  if (hayLexico) renderLexList();
+  // Pestaña inicial que no es el mapa (antartica.html abre en Geopatrimonio)
+  const inicial = document.querySelector('.tab.active');
+  if (inicial && inicial.dataset.tab !== 'mapa') inicial.click();
 }
 
 main().catch(err => {
   console.error(err);
-  alert('Error cargando datos: ' + err.message + '\nLa app necesita servirse desde un servidor (no abrir como file://). Ejecuta:\n  python -m http.server 8000\nen la carpeta /app y abre http://localhost:8000');
+  alert(t('Error cargando datos: ', 'Error loading data: ') + err.message + '\nLa app necesita servirse desde un servidor (no abrir como file://). Ejecuta:\n  python -m http.server 8000\nen la carpeta /app y abre http://localhost:8000');
 });
