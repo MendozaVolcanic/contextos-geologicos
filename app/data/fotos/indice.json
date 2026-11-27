@@ -1,0 +1,120 @@
+{
+ "GEOCON-GF1-01": {
+  "lamina": 6,
+  "fotos": [
+   "GEOCON-GF1-01-2.jpg",
+   "GEOCON-GF1-01-1.jpg"
+  ]
+ },
+ "GEOCON-GF1-02": {
+  "lamina": 7,
+  "fotos": [
+   "GEOCON-GF1-02-2.jpg",
+   "GEOCON-GF1-02-1.jpg"
+  ]
+ },
+ "GEOCON-GF1-03": {
+  "lamina": 8,
+  "fotos": [
+   "GEOCON-GF1-03-1.jpg",
+   "GEOCON-GF1-03-2.jpg",
+   "GEOCON-GF1-03-3.jpg"
+  ]
+ },
+ "GEOCON-GF1-04": {
+  "lamina": 9,
+  "fotos": [
+   "GEOCON-GF1-04-2.jpg",
+   "GEOCON-GF1-04-1.jpg"
+  ]
+ },
+ "GEOCON-GF1-05": {
+  "lamina": 10,
+  "fotos": [
+   "GEOCON-GF1-05-1.jpg",
+   "GEOCON-GF1-05-2.jpg"
+  ]
+ },
+ "GEOCON-GF1-06": {
+  "lamina": 11,
+  "fotos": [
+   "GEOCON-GF1-06-1.jpg",
+   "GEOCON-GF1-06-2.jpg",
+   "GEOCON-GF1-06-3.jpg"
+  ]
+ },
+ "GEOCON-GF7-01": {
+  "lamina": 12,
+  "fotos": [
+   "GEOCON-GF7-01-2.jpg",
+   "GEOCON-GF7-01-1.jpg",
+   "GEOCON-GF7-01-3.jpg"
+  ]
+ },
+ "GEOCON-GF3-N1": {
+  "lamina": 15,
+  "fotos": [
+   "GEOCON-GF3-N1-2.jpg",
+   "GEOCON-GF3-N1-1.jpg"
+  ]
+ },
+ "GEOCON-GF3-N2": {
+  "lamina": 16,
+  "fotos": [
+   "GEOCON-GF3-N2-1.jpg",
+   "GEOCON-GF3-N2-2.jpg",
+   "GEOCON-GF3-N2-3.jpg"
+  ]
+ },
+ "GEOCON-GF3-N3": {
+  "lamina": 17,
+  "fotos": [
+   "GEOCON-GF3-N3-2.jpg",
+   "GEOCON-GF3-N3-1.jpg"
+  ]
+ },
+ "GEOCON-GF3-N4": {
+  "lamina": 18,
+  "fotos": [
+   "GEOCON-GF3-N4-2.jpg",
+   "GEOCON-GF3-N4-1.jpg"
+  ]
+ },
+ "GEOCON-GF3-N5": {
+  "lamina": 19,
+  "fotos": [
+   "GEOCON-GF3-N5-lamina.jpg"
+  ]
+ },
+ "GEOCON-GF3-N6": {
+  "lamina": 20,
+  "fotos": [
+   "GEOCON-GF3-N6-1.jpg",
+   "GEOCON-GF3-N6-2.jpg",
+   "GEOCON-GF3-N6-3.jpg"
+  ]
+ },
+ "GEOCON-GF3-N7": {
+  "lamina": 21,
+  "fotos": [
+   "GEOCON-GF3-N7-2.jpg",
+   "GEOCON-GF3-N7-1.jpg",
+   "GEOCON-GF3-N7-3.jpg"
+  ]
+ },
+ "GEOCON-GF4-N1": {
+  "lamina": 22,
+  "fotos": [
+   "GEOCON-GF4-N1-2.jpg",
+   "GEOCON-GF4-N1-1.jpg",
+   "GEOCON-GF4-N1-3.jpg"
+  ]
+ },
+ "GEOCON-GF4-N2": {
+  "lamina": 23,
+  "fotos": [
+   "GEOCON-GF4-N2-1.jpg",
+   "GEOCON-GF4-N2-2.jpg"
+  ]
+ }
+}
