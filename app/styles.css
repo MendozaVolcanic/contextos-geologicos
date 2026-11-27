@@ -216,3 +216,10 @@ select, input[type="search"] {
 .gp-enlaces { padding-left: 1.1rem; }
 .gp-enlaces a { color: var(--accent-2); }
 #gpd-enlaces-h[hidden] { display: none; }
+
+/* BedMap: panel lateral de ancho fijo, el mapa ocupa el resto */
+#tab-bedmap { display: none; }
+#tab-bedmap.active { display: grid; grid-template-columns: 300px 1fr; }
+#tab-stats.active > .sidebar { width: 320px; flex-shrink: 0; }
+#bedmap-legend { z-index: 1000; }
+.sidebar a { color: var(--accent-2); }
