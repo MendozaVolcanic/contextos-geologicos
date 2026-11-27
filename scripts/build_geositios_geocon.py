@@ -68,9 +68,21 @@ APROBADOS = [
         "fuente": "SCAR ATCM XLIII (2021) Att. A, Annex 1",
         "nota_ubicacion": "Coordenada oficial del centro del geositio, no del gazetteer.",
         "iugs": False,
-        "descripcion": "Uno de los mejores registros del límite K-Pg del planeta y el "
-                       "único aflorante confirmado en la Antártica. Primer geositio "
-                       "seleccionado por el método SCAR.",
+        "iugs_first_100": True,   # IUGS First 100 Geological Heritage Sites (2022)
+        "descripcion": "Primer geositio seleccionado por el método SCAR y uno de los 100 "
+                       "primeros sitios de patrimonio geológico de la IUGS (2022). Es la "
+                       "localidad de alta latitud más representativa del límite K-Pg y una "
+                       "de las mejor expuestas del mundo: la sección es continua y en ella "
+                       "se identificó la anomalía de iridio (Elliot et al., 1994). Muestra "
+                       "que la extinción en altas latitudes fue tan intensa como cerca del "
+                       "impacto. Referencia del hemisferio sur en paleontología, "
+                       "bioestratigrafía, geoquímica y magnetoestratigrafía.",
+        "enlaces": [
+            {"url": "https://iugs-geoheritage.org/geoheritage_sites/"
+                    "cretaceous-paleogene-k-pg-transition-at-seymour-marambio-island-antarctica/",
+             "texto": "Ficha IUGS (fotos y mapa geológico)",
+             "texto_en": "IUGS record (photos and geological map)"},
+        ],
     },
     {
         "codigo": "GEOCON-GF1-01",
@@ -285,6 +297,10 @@ def construir(entrada, estatus, gaz):
     }
     if entrada.get("iugs"):
         props["iugs_third_100"] = True
+    if entrada.get("iugs_first_100"):
+        props["iugs_first_100"] = True
+    if entrada.get("enlaces"):
+        props["enlaces"] = entrada["enlaces"]
     if entrada.get("en_espera"):
         props["en_espera"] = True
     if entrada.get("nota_ubicacion"):

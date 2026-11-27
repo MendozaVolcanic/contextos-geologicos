@@ -42,7 +42,15 @@
     "framework_n": 5,
     "fuente": "SCAR ATCM XLIII (2021) Att. A, Annex 1",
     "origen_coordenada": "coordenada oficial del documento",
-    "descripcion": "Uno de los mejores registros del límite K-Pg del planeta y el único aflorante confirmado en la Antártica. Primer geositio seleccionado por el método SCAR.",
+    "descripcion": "Primer geositio seleccionado por el método SCAR y uno de los 100 primeros sitios de patrimonio geológico de la IUGS (2022). Es la localidad de alta latitud más representativa del límite K-Pg y una de las mejor expuestas del mundo: la sección es continua y en ella se identificó la anomalía de iridio (Elliot et al., 1994). Muestra que la extinción en altas latitudes fue tan intensa como cerca del impacto. Referencia del hemisferio sur en paleontología, bioestratigrafía, geoquímica y magnetoestratigrafía.",
+    "iugs_first_100": true,
+    "enlaces": [
+     {
+      "url": "https://iugs-geoheritage.org/geoheritage_sites/cretaceous-paleogene-k-pg-transition-at-seymour-marambio-island-antarctica/",
+      "texto": "Ficha IUGS (fotos y mapa geológico)",
+      "texto_en": "IUGS record (photos and geological map)"
+     }
+    ],
     "nota_ubicacion": "Coordenada oficial del centro del geositio, no del gazetteer."
    },
    "geometry": {
