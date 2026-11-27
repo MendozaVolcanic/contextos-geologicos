@@ -31,6 +31,20 @@ PORTADA = {
 }
 
 
+# Fotos que no vienen de la presentación: ya están en app/data/fotos y se agregan
+# al índice con su propio crédito. K-Pg Seymour no está en la presentación de Oslo;
+# sus imágenes son de la ficha IUGS (descargadas el 2026-11-27). El uso en el visor
+# está pendiente de autorización de la IUGS, que se pedirá vía EG-GEOCON.
+EXTERNAS = {
+    'GEOCON-GF5-01': {
+        'fotos': ['GEOCON-GF5-01-1.jpg', 'GEOCON-GF5-01-2.jpg', 'GEOCON-GF5-01-3.jpg'],
+        'credito': 'IUGS International Commission on Geoheritage — ficha "Cretaceous–Paleogene transition at Seymour (Marambio) Island"',
+        'credito_en': 'IUGS International Commission on Geoheritage — record "Cretaceous–Paleogene transition at Seymour (Marambio) Island"',
+        'url': 'https://iugs-geoheritage.org/geoheritage_sites/cretaceous-paleogene-k-pg-transition-at-seymour-marambio-island-antarctica/',
+    },
+}
+
+
 def main(pdf_path):
     doc = pymupdf.open(pdf_path)
     # xref → cuántas láminas lo usan (logos y mapa índice aparecen en muchas)
@@ -84,6 +98,14 @@ def main(pdf_path):
             archivos.insert(0, archivos.pop(k))
         indice[p['codigo']] = {'lamina': lamina, 'fotos': archivos}
         print(f"{p['codigo']:16s} lámina {lamina:2d}: {len(archivos)} foto(s)")
+
+    for codigo, ext in EXTERNAS.items():
+        faltan = [f for f in ext['fotos'] if not (SALIDA / f).exists()]
+        if faltan:
+            print(f'[WARN] {codigo}: faltan {faltan} en {SALIDA}', file=sys.stderr)
+            continue
+        indice[codigo] = dict(ext)
+        print(f"{codigo:16s} externa: {len(ext['fotos'])} foto(s)")
 
     (SALIDA / 'indice.json').write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding='utf-8')
 
