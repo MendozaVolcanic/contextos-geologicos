@@ -79,6 +79,9 @@ document.querySelectorAll('.tab').forEach(btn => {
     if (btn.dataset.tab === 'globo' && typeof window.initGlobo === 'function') {
       window.initGlobo();
     }
+    if (btn.dataset.tab === 'geopat' && typeof window.initGeopatrimonio === 'function') {
+      window.initGeopatrimonio();
+    }
     if (btn.dataset.tab === 'bedmap') {
       initBedmap();
     }
@@ -276,12 +279,13 @@ function initBedmap() {
     minZoom: 0,
     maxZoom: 8,
   });
-  // Basemap MOA (Mosaic of Antarctica) desde NASA GIBS — polar EPSG:3031
+  // Basemap NASA GIBS polar EPSG:3031. MODIS_Terra_Mosaic dejó de servir teselas
+  // (llegan vacías); se usa la misma capa que la vista Antártica del mapa principal.
   L.tileLayer.wms('https://gibs.earthdata.nasa.gov/wms/epsg3031/best/wms.cgi', {
-    layers: 'MODIS_Terra_Mosaic',
+    layers: 'BlueMarble_ShadedRelief_Bathymetry',
     format: 'image/jpeg',
     transparent: false,
-    attribution: 'NASA GIBS · MODIS Mosaic of Antarctica',
+    attribution: 'NASA GIBS / Blue Marble',
   }).addTo(bedmapMap);
   applyBedmapLayer(bedmapCurrentLayer);
   attachBedmapVectors();

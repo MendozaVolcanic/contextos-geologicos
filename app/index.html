@@ -24,6 +24,7 @@
     <h1>Contextos Geológicos</h1>
     <nav class="tabs">
       <button class="tab active" data-tab="mapa">Mapa de contextos</button>
+      <button class="tab" data-tab="geopat">Geopatrimonio antártico</button>
       <button class="tab" data-tab="globo">Globo 3D</button>
       <button class="tab" data-tab="bedmap">BedMap (Antártica sin hielo)</button>
       <button class="tab" data-tab="stats">Bibliometría SCAR</button>
@@ -65,7 +66,7 @@
           </label>
           <label class="checkbox" style="margin-top:0.5rem">
             <input type="checkbox" id="toggle-antartic-geositios" checked />
-            Mostrar 121 geositios (puntos)
+            Mostrar geositios y candidatos (puntos)
           </label>
           <label class="checkbox">
             <input type="checkbox" id="toggle-antartic-heatmap" />
@@ -96,6 +97,60 @@
         <ul id="detail-units"></ul>
         <h4>Geositios asociados</h4>
         <p id="detail-geosites" class="muted">Pendiente: cargar SHP del inventario nacional.</p>
+      </aside>
+    </section>
+
+    <!-- Geopatrimonio antártico -->
+    <section id="tab-geopat" class="tab-panel">
+      <aside class="sidebar">
+        <h2 class="gp-titulo">Geopatrimonio antártico</h2>
+        <p class="gp-intro">
+          El grupo de expertos en geoconservación del SCAR (<strong>EG-GEOCON</strong>) arma el primer
+          inventario de geositios de la Antártica. Cada geositio se evalúa dentro de uno de
+          <strong>9 Geological Frameworks</strong>, que son los grandes capítulos de la historia geológica del continente.
+        </p>
+        <div id="geopat-cifras" class="gp-cifras"></div>
+        <p id="geopat-nota-espera" class="muted gp-nota"></p>
+
+        <div class="filter-group" id="geopat-estatus">
+          <label>Geositios SCAR</label>
+          <label class="checkbox"><input type="checkbox" value="aprobado" checked /> <span class="gp-dot" style="border-color:#fff"></span> Aprobados</label>
+          <label class="checkbox"><input type="checkbox" value="nominado" checked /> <span class="gp-dot gp-dot-dash"></span> Nominados 2026–2028</label>
+          <label class="checkbox"><input type="checkbox" id="geopat-iugs" /> Solo IUGS Third 100 <span class="gp-dot" style="border-color:#f1c40f;border-width:3px"></span></label>
+        </div>
+        <div class="filter-group">
+          <label>Capas de contexto</label>
+          <label class="checkbox"><input type="checkbox" id="geopat-pot" /> Candidatos propios (<span id="geopat-n-pot">…</span>)</label>
+          <label class="checkbox"><input type="checkbox" id="geopat-aspa" /> ASPA del Tratado Antártico (<span id="geopat-n-aspa">…</span>)</label>
+        </div>
+
+        <h3>Los 9 Geological Frameworks <button id="geopat-fw-reset" class="gp-link">ver todos</button></h3>
+        <ul id="geopat-fw" class="gp-fw-list"></ul>
+
+        <h3>Geositios en el mapa (<span id="geopat-n-visibles">0</span>) <button id="geopat-vista" class="gp-link">vista completa</button></h3>
+        <ul id="geopat-lista" class="gp-lista"></ul>
+
+        <p class="muted gp-fuentes">
+          Fuentes: SCAR ATCM XLIII (2021) Att. A; presentación del workshop EG-GEOCON, Oslo OSC 2026.
+          Coordenadas del SCAR Composite Gazetteer salvo que la ficha diga otra cosa.
+        </p>
+      </aside>
+      <div id="geopat-map"></div>
+      <aside id="geopat-detalle" class="detail-panel hidden">
+        <button class="close" aria-label="Cerrar">×</button>
+        <h2 id="gpd-nombre"></h2>
+        <p class="badges" id="gpd-badges"></p>
+        <h4>Framework</h4>
+        <p id="gpd-fw"></p>
+        <p id="gpd-fw-es" class="muted"></p>
+        <h4>Por qué es patrimonio</h4>
+        <p id="gpd-desc"></p>
+        <h4>Ubicación</h4>
+        <p id="gpd-coord"></p>
+        <p id="gpd-origen" class="muted" style="font-size:0.8rem"></p>
+        <h4>Fuente</h4>
+        <p id="gpd-fuente"></p>
+        <p id="gpd-aviso" class="gp-aviso"></p>
       </aside>
     </section>
 
@@ -270,6 +325,7 @@
   </main>
 
   <script src="globo.js"></script>
+  <script src="geopatrimonio.js"></script>
   <script src="app.js" type="module"></script>
 </body>
 </html>
