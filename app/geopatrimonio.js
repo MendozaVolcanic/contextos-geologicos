@@ -555,7 +555,17 @@
       await cargarDatos();
       renderResumen();
       renderOficiales();
-      mostrarBase(S.base);
+      // Enlaces directos: ?base=contextos|unidades|ninguna y ?ficha=<código del geositio>
+      const q = new URLSearchParams(location.search);
+      mostrarBase(BASES[q.get('base')] || q.get('base') === 'ninguna' ? q.get('base') : S.base);
+      const cod = q.get('ficha');
+      const f = cod && [...S.oficiales, ...S.potenciales, ...S.aspas].find(x => x.properties.codigo === cod);
+      if (f) {
+        mostrarDetalle(f);
+        S.map.setView([f.geometry.coordinates[1], f.geometry.coordinates[0]], +q.get('zoom') || 4);
+      } else if (q.get('zoom')) {
+        S.map.setView([-90, 0], +q.get('zoom'));
+      }
     } catch (e) {
       console.error('[geopatrimonio]', e);
       $('geopat-lista').replaceChildren(el('li', 'muted', t('No se pudo cargar antartica_geositios.geojson.', 'Could not load antartica_geositios.geojson.')));

@@ -313,7 +313,7 @@ function initBedmap() {
   bedmapMap = L.map('bedmap-map', {
     crs: antarcticCRS(),
     center: [-90, 0],
-    zoom: 2,
+    zoom: +new URLSearchParams(location.search).get('zoom') || 2,
     minZoom: 0,
     maxZoom: 8,
   });
@@ -975,6 +975,9 @@ async function main() {
   // Pestaña inicial que no es el mapa (antartica.html abre en Geopatrimonio)
   const inicial = document.querySelector('.tab.active');
   if (inicial && inicial.dataset.tab !== 'mapa') inicial.click();
+  // Enlace directo a una pestaña: ?tab=bedmap (útil para presentar)
+  const pedida = new URLSearchParams(location.search).get('tab');
+  if (pedida) document.querySelector(`.tab[data-tab="${CSS.escape(pedida)}"]`)?.click();
 }
 
 main().catch(err => {
